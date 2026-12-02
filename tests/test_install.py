@@ -7,6 +7,8 @@ secret-free breadcrumb is written for post-restart verification.
 from __future__ import annotations
 
 import json
+import os
+import stat
 import sys
 from pathlib import Path
 
@@ -118,6 +120,17 @@ def test_merge_backs_up_corrupt_config_visibly(tmp_path, capsys):
     assert corrupt, "corrupt config must be preserved as <file>.corrupt-<n>"
     assert corrupt[0].read_text(encoding="utf-8") == "{broken json"
     assert "corrupt" in capsys.readouterr().out.lower()
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX permissions")
+def test_merge_keeps_config_and_backup_private(tmp_path):
+    cfg = tmp_path / "client.json"
+    cfg.write_text("{}", encoding="utf-8")
+    cfg.chmod(0o600)
+    install.merge_into_config(cfg, "mcpServers", {})
+    (backup,) = tmp_path.glob("client.json.bak-*")
+    for path in (cfg, backup):
+        assert stat.S_IMODE(path.stat().st_mode) == 0o600
 
 
 def test_merge_replaces_non_dict_server_key(tmp_path, capsys):

@@ -5,7 +5,8 @@
 #
 #   docker run -i --rm -e WB_API_TOKEN=... ghcr.io/ilyautov/marketplaces-mcp-ru   # stdio
 #   docker run --rm -e WB_API_TOKEN=... ghcr.io/ilyautov/marketplaces-mcp-ru doctor
-#   docker run --rm -p 8000:8000 -e MCP_TRANSPORT=http -e MCP_HTTP_HOST=0.0.0.0 \
+#   docker run --rm -p 127.0.0.1:8000:8000 -e MCP_TRANSPORT=http -e MCP_HTTP_HOST=0.0.0.0 \
+#       -e MCP_HTTP_ALLOWED_HOSTS=localhost:8000,127.0.0.1:8000 \
 #       -e OZON_CLIENT_ID=... -e OZON_API_KEY=... ghcr.io/ilyautov/marketplaces-mcp-ru
 #
 # Pure-Python dependencies only, so a single slim stage is enough; the source

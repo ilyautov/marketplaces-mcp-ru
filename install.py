@@ -25,6 +25,7 @@ import json
 import os
 import shutil
 import sys
+import tempfile
 from datetime import datetime
 from glob import glob
 from pathlib import Path
@@ -255,23 +256,18 @@ def merge_into_config(cfg_path: Path, cfg_key: str, entries: dict) -> None:
     cfg_path.parent.mkdir(parents=True, exist_ok=True)
     config: dict = {}
     if cfg_path.exists():
-        backup = cfg_path.with_suffix(f".json.bak-{datetime.now():%Y%m%d-%H%M%S}")
-        shutil.copy2(cfg_path, backup)
-        print(f"Backed up existing config → {backup.name}")
+        original = cfg_path.read_bytes()
         try:
-            config = json.loads(cfg_path.read_text(encoding="utf-8"))
-        except json.JSONDecodeError:
-            n = 1
-            while (corrupt := cfg_path.with_name(f"{cfg_path.name}.corrupt-{n}")).exists():
-                n += 1
-            shutil.copy2(cfg_path, corrupt)
-            print(f"\n{'!' * 60}\n"
-                  f"⚠️  WARNING: {cfg_path} was NOT valid JSON (corrupt config).\n"
-                  f"   The broken file is preserved next to it as: {corrupt.name}\n"
-                  f"   A fresh config is being written; review the corrupt copy\n"
-                  f"   if you had custom entries there.\n"
-                  f"{'!' * 60}\n")
+            config = json.loads(original.decode("utf-8"))
+            backup_prefix = ".bak-"
+        except (UnicodeDecodeError, json.JSONDecodeError):
             config = {}
+            backup_prefix = ".corrupt-"
+            print(f"WARNING: preserving corrupt config {cfg_path} before replacement.")
+        fd, backup = tempfile.mkstemp(dir=cfg_path.parent, prefix=cfg_path.name + backup_prefix)
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(original)
+        print(f"Backed up existing config → {Path(backup).name}")
     if not isinstance(config, dict):
         print(f"⚠️  {cfg_path} top level is not a JSON object — replacing it "
               "(old file backed up above).")
@@ -282,9 +278,13 @@ def merge_into_config(cfg_path: Path, cfg_key: str, entries: dict) -> None:
         config[cfg_key] = {}
     config.setdefault(cfg_key, {})
     config[cfg_key].update(entries)
-    tmp = cfg_path.with_name(cfg_path.name + ".tmp")
-    tmp.write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8")
-    os.replace(tmp, cfg_path)
+    fd, tmp = tempfile.mkstemp(dir=cfg_path.parent, prefix=cfg_path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump(config, fh, ensure_ascii=False, indent=2)
+        os.replace(tmp, cfg_path)
+    finally:
+        Path(tmp).unlink(missing_ok=True)
 
 
 def main() -> None:

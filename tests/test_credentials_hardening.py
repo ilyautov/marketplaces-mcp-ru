@@ -22,6 +22,19 @@ def _store(tmp_path):
     return CredentialStore(path=tmp_path / "sub" / "cabinets.json")
 
 
+def test_active_cabinet_does_not_use_another_accounts_environment(tmp_path, monkeypatch):
+    store = _store(tmp_path)
+    store.add_cabinet("ozon", "selected", {"client_id": "selected-id"})
+    monkeypatch.setenv("OTHER_ID", "env-id")
+    monkeypatch.setenv("OTHER_KEY", "test-value")
+    fields = ["client_id", "api_key"]
+    env_map = {"client_id": "OTHER_ID", "api_key": "OTHER_KEY"}
+    creds, cabinet = store.resolve("ozon", fields, env_map)
+    assert cabinet == "selected"
+    assert creds == {"client_id": "selected-id", "api_key": ""}
+    assert store.missing("ozon", fields, env_map) == ["api_key"]
+
+
 # POSIX file modes don't translate to Windows (chmod is a near-no-op there; the
 # store guards it with suppress(OSError) and relies on NTFS ACLs / user profile).
 posix_only = pytest.mark.skipif(os.name == "nt", reason="POSIX file modes only")

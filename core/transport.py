@@ -19,7 +19,6 @@ stdio stays the default and HTTP must be asked for explicitly.
 from __future__ import annotations
 
 import os
-import sys
 from typing import Any, Mapping, Optional
 
 STDIO = "stdio"
@@ -61,18 +60,8 @@ def configure_http(mcp: Any, env: Optional[Mapping[str, str]] = None) -> None:
             enable_dns_rebinding_protection=True, allowed_hosts=allowed,
         )
     elif host not in _LOOPBACK:
-        # FastMCP pre-builds a localhost-only Host allowlist when constructed
-        # with its default 127.0.0.1. Rebinding to another interface with that
-        # allowlist still in place would reject every real request (421). Match
-        # the SDK's own behaviour for non-loopback hosts: no allowlist unless
-        # the operator names one.
-        mcp.settings.transport_security = None
-        print(
-            f"[marketplaces-mcp-ru] HTTP bound to {host}:{port} without "
-            "MCP_HTTP_ALLOWED_HOSTS — no auth of its own; keep it behind a "
-            "proxy or firewall.",
-            file=sys.stderr, flush=True,
-        )
+        raise ValueError("Set MCP_HTTP_ALLOWED_HOSTS for a non-loopback HTTP listener. "
+                         "Restrict network access and authenticate remote clients at the proxy.")
 
 
 def run(mcp: Any, env: Optional[Mapping[str, str]] = None) -> None:

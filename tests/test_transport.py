@@ -60,12 +60,11 @@ def test_http_runs_streamable_http_on_loopback_and_keeps_guard():
     assert m.settings.transport_security.enable_dns_rebinding_protection
 
 
-def test_http_on_any_interface_drops_stale_localhost_allowlist(capsys):
+def test_http_on_any_interface_requires_explicit_hosts():
     m = FakeMCP()
-    transport.run(m, env={"MCP_TRANSPORT": "http", "MCP_HTTP_HOST": "0.0.0.0"})
-    assert m.settings.host == "0.0.0.0"
-    assert m.settings.transport_security is None
-    assert "MCP_HTTP_ALLOWED_HOSTS" in capsys.readouterr().err
+    with pytest.raises(ValueError, match="MCP_HTTP_ALLOWED_HOSTS"):
+        transport.run(m, env={"MCP_TRANSPORT": "http", "MCP_HTTP_HOST": "0.0.0.0"})
+    assert not m.calls
 
 
 def test_http_allowed_hosts_enables_guard_with_operator_list():
