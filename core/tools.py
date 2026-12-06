@@ -498,8 +498,8 @@ def register_generic_tools(
     ) -> str:
         """Auto-paginate a read endpoint and return every row in one response.
 
-        Handles offset, last_id, cursor (Ozon v4/v5), page and WB lastChangeDate
-        styles. The array path is taken from the catalog automatically.
+        Handles offset, last_id, cursor (Ozon v4/v5), page, WB lastChangeDate
+        and WB adverts next cursor styles. The array path is taken from the catalog automatically.
 
         Args:
             operation_id: a read endpoint from the catalog.

@@ -393,15 +393,17 @@ endpoints:
   pagination: none
 - operation_id: wb_adv_budget
   section: promotion
-  method: GET
+  method: POST
   host: advert-api.wildberries.ru
-  path: /adv/v1/budget
+  path: /api/advert/v2/budget
   scope: promotion
   safety: read
-  summary: Current budget of a campaign.
+  summary: Read remaining budgets for 1–50 campaigns in statuses 4, 9 or 11. Does not top up budgets.
   params:
-    query: id
-  doc: https://dev.wildberries.ru/en/openapi/promotion
+    body: '{advertIds: [12345, 23456]}'
+    legacy_query: id (single campaign; use instead of body)
+  doc: https://dev.wildberries.ru/en/docs/openapi/promotion
+  items_path: adverts
   pagination: none
 - operation_id: wb_adv_fullstats
   section: promotion
@@ -1896,13 +1898,16 @@ endpoints:
   section: Кампании
   method: GET
   host: advert-api.wildberries.ru
-  path: /api/advert/v2/adverts
+  path: /api/advert/v3/adverts
   scope: promotion
   safety: read
-  summary: Информация о кампаниях
-  doc: ''
+  summary: Информация о кампаниях WB v3. Передавайте advertIds отдельно от фильтров и пагинации.
+  doc: https://dev.wildberries.ru/en/docs/openapi/promotion
+  params:
+    query: advertIds (CSV), statuses (4/7/9/11 as CSV), paymentType (cpm/cpc), limit (1–50), next (cursor)
+    legacy_query: ids → advertIds; payment_type → paymentType
   items_path: adverts
-  pagination: none
+  pagination: next_query
 - operation_id: wb_post_api_advert_bids_min
   section: Создание кампаний
   method: POST
