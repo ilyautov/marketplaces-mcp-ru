@@ -17,6 +17,7 @@ import email.utils
 import hashlib
 import json
 import os
+import re
 import time
 from dataclasses import dataclass, field
 from typing import Any, Callable, Optional
@@ -85,24 +86,27 @@ class ServiceConfig:
     def missing_creds(self) -> list[str]:
         return self.store.missing(self.name, self.fields, self.env_map)
 
-    def host_allowed(self, host: str) -> bool:
-        """True if `host` is inside the service allowlist (or no allowlist set).
+    def api_origin(self, host: str) -> Optional[str]:
+        """Build the origin exclusively from validated DNS and port components."""
+        match = re.fullmatch(
+            r"(?:https?://)?([a-z0-9.-]+)(?::([0-9]{1,5}))?/?",
+            host.strip().lower(), flags=re.ASCII,
+        )
+        if not match:
+            return None
+        name, port = match.groups()
+        if port and not 0 < int(port) < 65536:
+            return None
+        if self.allowed_host_suffixes:
+            if port and port != {"http": "80", "https": "443"}.get(self.scheme):
+                return None
+            if not any(name == suffix.lstrip(".") or name.endswith("." + suffix.lstrip("."))
+                       for suffix in self.allowed_host_suffixes):
+                return None
+        return f"{self.scheme}://{name}" + (f":{port}" if port else "")
 
-        Suffix match is anchored on a dot boundary so `api-seller.ozon.ru.evil.com`
-        does NOT match `.ozon.ru`.
-        """
-        if not self.allowed_host_suffixes:
-            return True
-        h = host.strip().lower()
-        for pre in ("https://", "http://"):
-            if h.startswith(pre):
-                h = h[len(pre):]
-        h = h.strip("/").split("/")[0].split(":")[0]
-        for suf in self.allowed_host_suffixes:
-            bare = suf.lstrip(".")
-            if h == bare or h.endswith("." + bare):
-                return True
-        return False
+    def host_allowed(self, host: str) -> bool:
+        return self.api_origin(host) is not None
 
 
 def _parse_retry_after(value: Optional[str]) -> Optional[float]:
@@ -214,25 +218,22 @@ class MarketplaceClient:
             etype, retryable = classify_status(resp.status_code)
             return None, make_error(
                 etype,
-                f"{cfg.name.upper()} token endpoint returned {resp.status_code}: "
-                f"{_short_body(resp)}",
+                f"{cfg.name.upper()} token endpoint returned {resp.status_code}.",
                 code=resp.status_code,
                 operation_id="oauth_token",
                 endpoint=cfg.token_url,
                 retryable=retryable,
             )
         body = _parse_body(resp)
-        if not isinstance(body, dict) or not body.get("access_token"):
-            # ASSUMPTION: token lives under "access_token". Unverified live.
+        token = body.get("access_token") if isinstance(body, dict) else None
+        if not isinstance(token, str) or not token:
             return None, make_error(
                 "auth",
-                f"{cfg.name.upper()} token response had no access_token: "
-                f"{str(body)[:200]}",
+                f"{cfg.name.upper()} token response had no valid access_token.",
                 operation_id="oauth_token",
                 endpoint=cfg.token_url,
                 retryable=False,
             )
-        token = body["access_token"]
         # expires_in is seconds; default to 1800 (documented) if absent. Cache
         # with a safety skew so we refresh slightly early.
         try:
@@ -244,14 +245,6 @@ class MarketplaceClient:
 
     def _invalidate_token(self, creds: dict[str, str]) -> None:
         self._tokens.pop(self._creds_key(self.config, creds), None)
-
-    def _url(self, host: str, path: str) -> str:
-        h = host.strip()
-        for pre in ("https://", "http://"):
-            if h.startswith(pre):
-                h = h[len(pre):]
-        h = h.strip("/")
-        return f"{self.config.scheme}://{h}{path}"
 
     # --- core request --------------------------------------------------------
     async def request(
@@ -281,7 +274,8 @@ class MarketplaceClient:
                 "onto the URL — refused before sending.",
                 operation_id=operation_id, endpoint=path, retryable=False,
             )
-        if not self.config.host_allowed(host):
+        origin = self.config.api_origin(host)
+        if origin is None:
             return make_error(
                 "forbidden",
                 f"Host {host!r} is not in the {self.config.name} allowlist "
@@ -310,7 +304,7 @@ class MarketplaceClient:
         else:
             # Static-header services (WB, Ozon Seller): unchanged behaviour.
             headers.update(self.config.build_headers(creds or {}))
-        url = self._url(host, path)
+        url = origin + path
 
         attempt = 0
         while True:
@@ -382,6 +376,9 @@ class MarketplaceClient:
     ) -> dict:
         try:
             path = spec.render_path(path_values or {})
+        except ValueError as exc:
+            return make_error("invalid_params", str(exc), operation_id=spec.operation_id,
+                              endpoint=spec.path, retryable=False)
         except KeyError as missing:
             return make_error(
                 "invalid_params",

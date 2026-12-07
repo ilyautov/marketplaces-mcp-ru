@@ -82,15 +82,10 @@ class CredentialStore:
         letting the next write silently overwrite it with an empty store."""
         try:
             self._ensure_dir()
-            n = 0
-            while True:
-                dest = self.path.with_name(f"{self.path.name}.corrupt-{n}")
-                if not dest.exists():
-                    break
-                n += 1
-            dest.write_text(raw, encoding="utf-8")
-            with contextlib.suppress(OSError):
-                os.chmod(dest, 0o600)
+            fd, dest = tempfile.mkstemp(dir=self.path.parent,
+                                        prefix=f"{self.path.name}.corrupt-")
+            with os.fdopen(fd, "w", encoding="utf-8") as backup:
+                backup.write(raw)
             print(f"[marketplace-mcp] WARNING: {self.path} was unreadable; "
                   f"backed it up to {dest} and started a fresh store. Your old "
                   f"keys are preserved in the backup for recovery.",
@@ -194,21 +189,11 @@ class CredentialStore:
         svc = self._load().get(service, {})
         active = svc.get("active")
         cabs = svc.get("cabinets") or {}
-        if active and active in cabs:
-            stored = cabs[active]
-            creds = {f: stored.get(f, "") for f in fields}
-            if all(creds[f] for f in fields):
-                return creds, active
-        # env fallback
+        if active:
+            stored = cabs.get(active) or {}
+            return {f: stored.get(f, "") for f in fields}, active
         env_creds = {f: os.environ.get(env_map.get(f, ""), "") for f in fields}
-        if all(env_creds[f] for f in fields):
-            return env_creds, "env"
-        # partial / nothing — return whatever we have, mark source
-        merged = {f: (cabs.get(active, {}).get(f, "") if active else "")
-                     or env_creds.get(f, "") for f in fields}
-        source = active if (active and active in cabs) else (
-            "env" if any(env_creds.values()) else "none")
-        return merged, source
+        return env_creds, "env" if any(env_creds.values()) else "none"
 
     def missing(self, service: str, fields: list[str],
                 env_map: dict[str, str]) -> list[str]:

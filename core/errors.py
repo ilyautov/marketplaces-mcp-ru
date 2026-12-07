@@ -109,7 +109,7 @@ def error_from_exception(
         )
     return make_error(
         "unknown",
-        f"Unexpected error: {type(exc).__name__}: {exc}",
+        f"Unexpected transport error: {type(exc).__name__}",
         operation_id=operation_id,
         endpoint=endpoint,
     )
