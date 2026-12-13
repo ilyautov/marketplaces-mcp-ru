@@ -14,10 +14,9 @@
 <link rel="canonical" href="https://marketplaces-mcp-ru.aifrontier.tech/avito-api.html">
 <link rel="icon" type="image/png" href="assets/social-preview.png">
 <link rel="apple-touch-icon" href="assets/social-preview.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="guides.css">
+<script src="home.js" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -32,7 +31,7 @@
     {
       "@type": "ListItem",
       "position": 2,
-      "name": "API Авито: доступ и карта методов",
+      "name": "API Авито",
       "item": "https://marketplaces-mcp-ru.aifrontier.tech/avito-api.html"
     }
   ]
@@ -79,206 +78,193 @@
 }
 </script>
 </head>
-<body>
+<body class="guide">
+<a class="skip" href="#top">К содержанию</a>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+</svg>
 
 <header>
   <div class="wrap nav">
-    <a class="brand" href="https://marketplaces-mcp-ru.aifrontier.tech/" aria-label="marketplaces-mcp-ru, на главную">
-      <span class="bars" aria-hidden="true"><span></span><span></span><span></span></span>
-      marketplaces-mcp-ru <small>· AI Frontier</small>
+    <a class="brand" href="index.html" aria-label="marketplaces-mcp-ru, на главную">
+      <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+        <path fill="currentColor" d="M7 3h22a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6H16L5 35l2-6a6 6 0 0 1-6-6V9a6 6 0 0 1 6-6Z"/>
+        <path stroke="#141019" stroke-width="4.5" d="M10 23v-7m8 7V12m8 11V8"/>
+      </svg>
+      marketplaces-mcp-ru
     </a>
-    <nav class="nav-links" aria-label="Основная навигация">
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" hidden>
+      Меню <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></svg>
+    </button>
+    <nav id="navigation" aria-label="Основная навигация">
       <a href="ozon-api.html">Ozon</a>
       <a href="wildberries-api.html">Wildberries</a>
       <a href="yandex-market-api.html">Яндекс Маркет</a>
-      <a href="avito-api.html">Авито</a>
-      <a href="https://business-mcp-ru.aifrontier.tech/">Деловые сервисы: hh.ru, VK, ЭДО</a>
-      <a class="btn btn-primary" href="https://github.com/ilyautov/marketplaces-mcp-ru">GitHub</a>
+      <a href="avito-api.html" aria-current="page">Авито</a>
+      <a href="https://business-mcp-ru.aifrontier.tech/">Деловые сервисы</a>
+      <a class="github" href="https://github.com/ilyautov/marketplaces-mcp-ru">GitHub <svg class="icon out" aria-hidden="true"><use href="#arrow"/></svg></a>
     </nav>
   </div>
 </header>
 
-<main id="top">
-
-  <section class="s">
-    <div class="wrap">
-      <nav class="crumbs" aria-label="Хлебные крошки">
-        <a href="index.html">Главная</a> · API Авито: доступ и карта методов
-      </nav>
-      <div class="sec-head">
-        <h1>API Авито: доступ и карта методов</h1>
-        <p>Авито авторизуется по OAuth2, а не по постоянному ключу: пара <b class="mono">client_id</b> и <b class="mono">client_secret</b> меняется на токен с ограниченным сроком жизни. Обновление токена сервер берёт на себя.</p>
+<main id="top" tabindex="-1">
+  <section class="hero">
+    <div class="scene">
+      <img src="assets/ai-couriers-wide.jpg" width="1280" height="640" fetchpriority="high" alt="Горо и курьер показывают на планшете связь ИИ с заказами, ценами, остатками и продажами">
+    </div>
+    <div class="wrap hero-copy">
+      <div class="eyebrow crumbs" role="navigation" aria-label="Хлебные крошки">
+        <a href="index.html">Главная</a> / <a href="index.html#api">Справочники API</a>
+      </div>
+      <h1><em>API</em> Авито</h1>
+      <p class="lead">Коннектор обменивает client_id и client_secret на временный токен OAuth2 и обновляет его автоматически.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="index.html#install">Установить бесплатно <svg class="icon out" aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a class="btn secondary" href="https://developers.avito.ru/"><span>Документация<span class="provider"> Авито</span></span> <svg class="icon out" aria-hidden="true"><use href="#arrow"/></svg></a>
       </div>
     </div>
   </section>
 
-  <!-- КЛЮЧИ -->
-  <section class="s alt" id="keys">
+  <div class="toc" role="navigation" aria-label="Разделы справочника">
     <div class="wrap">
+      <a href="#keys"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="16" cy="8" r="6"/><path d="m12 12-9 9m2-2 3 3m0-6 2 2m6-11 1 1"/></svg>Доступ</a>
+      <a href="#methods"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 10v10"/></svg>Карта методов</a>
+      <a href="#errors"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3Zm0 7v4m0 3v.2"/></svg>Ошибки</a>
+      <a href="#chat"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H9l-6 4V6a3 3 0 0 1 3-3ZM8 9h8m-8 4h5"/></svg>Запросы в чате</a>
+      <a href="#faq"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.1-1.5 2.2m0 3v.2"/></svg>Вопросы</a>
+      <a href="#opensource"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-4-13-2 16"/></svg>Код проекта</a>
+    </div>
+  </div>
+
+  <section class="chapter" id="keys">
+    <div class="wrap split">
       <div class="sec-head">
+        <div class="eyebrow">Подключение</div>
         <h2>Как получить доступ</h2>
+        <a class="more" href="#chat">Как работать через ИИ <svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg></a>
       </div>
-      <div class="steps">
-        <div class="step">
-          <div>
-            <h3>Где взять пару</h3>
-            <p>На <b class="mono">avito.ru</b>: <b>Для бизнеса</b>, раздел <b>Интеграции</b>, пункт <b>API</b>. Там выдаётся <b class="mono">client_id</b> и <b class="mono">client_secret</b>. Хост запросов <b class="mono">api.avito.ru</b>.</p>
-          </div>
-        </div>
-        <div class="step">
-          <div>
-            <h3>Как это превращается в токен</h3>
-            <p>Пара меняется на access-токен по OAuth2, срок жизни ограничен. Сервер обновляет токен сам, вручную ничего перевыпускать не нужно.</p>
-          </div>
-        </div>
-        <div class="step">
-          <div>
-            <h3>Где всё лежит</h3>
-            <p>В <b class="mono">~/.marketplace-mcp/cabinets.json</b> с правами <b class="mono">chmod 600</b>, локально.</p>
-          </div>
-        </div>
-      </div>
+      <ol class="steps">
+        <li><h3>Где взять пару</h3><p>На <b class="mono">avito.ru</b>: <b>Для бизнеса</b>, раздел <b>Интеграции</b>, пункт <b>API</b>. Там выдаётся <b class="mono">client_id</b> и <b class="mono">client_secret</b>. Хост запросов <b class="mono">api.avito.ru</b>.</p></li>
+        <li><h3>Как это превращается в токен</h3><p>Пара меняется на access-токен по OAuth2, срок жизни ограничен. Сервер обновляет токен сам, вручную ничего перевыпускать не нужно.</p></li>
+        <li><h3>Где всё лежит</h3><p>В <b class="mono">~/.marketplace-mcp/cabinets.json</b> с правами <b class="mono">chmod 600</b>, локально.</p></li>
+      </ol>
     </div>
   </section>
 
-  <!-- КАРТА МЕТОДОВ -->
-  <section class="s" id="methods">
+  <section class="chapter" id="methods">
     <div class="wrap">
       <div class="sec-head">
         <h2>Карта методов</h2>
-        <p>Таблицы собраны из того же каталога, который грузит сервер, поэтому они не расходятся с кодом. Колонки показывают, как метод классифицирует safety-гейт: перед записью агент предупреждает, перед необратимым действием требует подтверждения.</p>
+        <p>В каждом разделе указано, сколько методов читают данные, меняют их или выполняют необратимые действия.</p>
       </div>
-      <div class="tw">
-      <table class="mtable">
+      <table class="mtable themes">
         <caption>API Авито, 64 метода</caption>
-        <thead><tr><th>Раздел</th><th class="num">Методов</th><th class="num">Чтение</th><th class="num">Запись</th><th class="num">Необратимые</th></tr></thead>
+        <thead><tr><th scope="col">Раздел</th><th scope="col" class="num">Всего</th><th scope="col" class="num">Чтение</th><th scope="col" class="num">Запись</th><th scope="col" class="num">Необратимые</th></tr></thead>
         <tbody>
-        <tr><td>Мессенджер (чаты с покупателями)</td><td class="num">13</td><td class="num">5</td><td class="num">7</td><td class="num">1</td></tr>
-        <tr><td>Автозагрузка (выгрузка объявлений файлом)</td><td class="num">12</td><td class="num">10</td><td class="num">2</td><td class="num">0</td></tr>
-        <tr><td>Заказы и Авито Доставка</td><td class="num">12</td><td class="num">6</td><td class="num">6</td><td class="num">0</td></tr>
-        <tr><td>Объявления и статистика</td><td class="num">11</td><td class="num">7</td><td class="num">4</td><td class="num">0</td></tr>
-        <tr><td>Продвижение объявлений (реклама)</td><td class="num">7</td><td class="num">6</td><td class="num">1</td><td class="num">0</td></tr>
-        <tr><td>Рейтинг и отзывы</td><td class="num">4</td><td class="num">2</td><td class="num">1</td><td class="num">1</td></tr>
-        <tr><td>Пользователь, баланс и операции</td><td class="num">3</td><td class="num">3</td><td class="num">0</td><td class="num">0</td></tr>
-        <tr><td>Остатки в объявлениях</td><td class="num">2</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr>
+        <tr><th scope="row">Мессенджер (чаты с покупателями)</th><td class="num" data-label="Всего">13</td><td class="num" data-label="Чтение">5</td><td class="num" data-label="Запись">7</td><td class="num" data-label="Необратимые">1</td></tr>
+        <tr><th scope="row">Автозагрузка (выгрузка объявлений файлом)</th><td class="num" data-label="Всего">12</td><td class="num" data-label="Чтение">10</td><td class="num" data-label="Запись">2</td><td class="num" data-label="Необратимые">0</td></tr>
+        <tr><th scope="row">Заказы и Авито Доставка</th><td class="num" data-label="Всего">12</td><td class="num" data-label="Чтение">6</td><td class="num" data-label="Запись">6</td><td class="num" data-label="Необратимые">0</td></tr>
+        <tr><th scope="row">Объявления и статистика</th><td class="num" data-label="Всего">11</td><td class="num" data-label="Чтение">7</td><td class="num" data-label="Запись">4</td><td class="num" data-label="Необратимые">0</td></tr>
+        <tr><th scope="row">Продвижение объявлений (реклама)</th><td class="num" data-label="Всего">7</td><td class="num" data-label="Чтение">6</td><td class="num" data-label="Запись">1</td><td class="num" data-label="Необратимые">0</td></tr>
+        <tr><th scope="row">Рейтинг и отзывы</th><td class="num" data-label="Всего">4</td><td class="num" data-label="Чтение">2</td><td class="num" data-label="Запись">1</td><td class="num" data-label="Необратимые">1</td></tr>
+        <tr><th scope="row">Пользователь, баланс и операции</th><td class="num" data-label="Всего">3</td><td class="num" data-label="Чтение">3</td><td class="num" data-label="Запись">0</td><td class="num" data-label="Необратимые">0</td></tr>
+        <tr><th scope="row">Остатки в объявлениях</th><td class="num" data-label="Всего">2</td><td class="num" data-label="Чтение">1</td><td class="num" data-label="Запись">1</td><td class="num" data-label="Необратимые">0</td></tr>
         </tbody>
-        <tfoot><tr><th>Всего</th><th class="num">64</th><th class="num"></th><th class="num"></th><th class="num"></th></tr></tfoot>
+        <tfoot><tr><th scope="row">Итого</th><td class="num" data-label="Всего">64</td><td class="num" data-label="Чтение">40</td><td class="num" data-label="Запись">22</td><td class="num" data-label="Необратимые">2</td></tr></tfoot>
       </table>
-      </div>
-      <p class="small" style="color:var(--mute);margin-top:20px;max-width:70ch">
-        Курированное ядро выверено на живых кабинетах. Остальное импортировано из спецификаций: пути надёжны, HTTP-глаголы не всегда, считайте такие записи картой для разведки. Официальная документация: <a href="https://developers.avito.ru/">developers.avito.ru</a>.
-      </p>
+      <p class="reference">Таблицы собраны из каталога коннектора. Часть методов импортирована из спецификаций и не проверена на реальных кабинетах. Перед вызовом сверьте версию, путь и тип запроса с <a href="https://developers.avito.ru/">документацией площадки на developers.avito.ru</a>.</p>
     </div>
   </section>
 
-  <!-- ОШИБКИ -->
-  <section class="s alt" id="errors">
-    <div class="wrap">
+  <section class="chapter" id="errors">
+    <div class="wrap split">
       <div class="sec-head">
-        <h2>Частые ошибки и что они значат</h2>
+        <h2>Частые ошибки</h2>
+        <p>Откройте описание ошибки, чтобы узнать, что проверить в первую очередь.</p>
       </div>
-      <div class="faq">
-        <div class="faq-item">
-          <h3>401 после того, как всё работало</h3>
-          <p>Токен Авито живёт ограниченное время. Если запрос идёт мимо сервера, своим кодом, токен надо обновлять; через сервер это происходит само.</p>
-        </div>
-        <div class="faq-item">
-          <h3>403 на методе, который есть в документации</h3>
-          <p>У Авито доступ к разделам выдаётся по заявке и не одинаков у всех аккаунтов. Мессенджер и Авито Доставка открываются не каждому бизнесу.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Ошибка в имени поля</h3>
-          <p>Каталог собран из официальных документов, живой прогон на реальных кабинетах ещё не делался. <b class="mono">describe_method</b> покажет схему, <b class="mono">avito_get_raw</b> даст поправить запрос на месте.</p>
-        </div>
+      <div>
+        <details><summary><h3>401 после того, как всё работало</h3></summary><p>Токен Авито живёт ограниченное время. Если запрос идёт мимо сервера, своим кодом, токен надо обновлять; через сервер это происходит само.</p></details>
+        <details><summary><h3>403 на методе, который есть в документации</h3></summary><p>У Авито доступ к разделам выдаётся по заявке и не одинаков у всех аккаунтов. Мессенджер и Авито Доставка открываются не каждому бизнесу.</p></details>
+        <details><summary><h3>Ошибка в имени поля</h3></summary><p>Каталог собран из официальных документов, живой прогон на реальных кабинетах ещё не делался. <b class="mono">describe_method</b> покажет схему, <b class="mono">avito_get_raw</b> даст поправить запрос на месте.</p></details>
       </div>
     </div>
   </section>
 
-  <!-- В ЧАТЕ -->
-  <section class="s" id="chat">
+  <section class="chapter" id="chat">
     <div class="wrap">
-      <div class="sec-head">
-        <h2>То же самое одной фразой</h2>
-        <p>Если разбираться с методами руками не хочется, всё перечисленное выше вызывается из чата обычными словами. Проект и есть MCP-сервер: он отдаёт эти методы ИИ-ассистенту как инструменты, а тот подбирает нужный сам.</p>
-      </div>
-      <div class="usage">
-        <div class="ucard">
-          <h3>Скажите так</h3>
+      <div class="split">
+        <div class="sec-head">
+          <div class="eyebrow">MCP-коннектор · MIT</div>
+          <h2>Запросы в чате</h2>
+          <p>Подключите кабинет к ИИ-ассистенту с поддержкой MCP. Вставьте запрос в чат и проверьте предложенные изменения перед подтверждением.</p>
+        </div>
+        <div>
           <span class="prompt">покажи статистику по объявлениям за неделю</span>
           <span class="prompt">какие заказы Авито Доставки в работе</span>
           <span class="prompt">собери непрочитанные сообщения из мессенджера</span>
-          <span class="prompt">обнови остатки по объявлениям</span>
+          <span class="prompt">Сверь остатки по объявлениям с моим списком. Покажи разницу и обнови остатки только после моего подтверждения.</span>
         </div>
-        <div class="ucard">
-          <h3>Что для этого нужно</h3>
-          <p>Ключи из первого раздела и одна строка установки. Нужен только Авито: отдельный пакет <a href="https://github.com/ilyautov/avito-mcp-ru"><b class="mono">avito-mcp-ru</b></a>, тот же сервер одним маркетплейсом. Нужны все четыре: <b class="mono">npx -y marketplaces-mcp-ru</b> или <b class="mono">uvx marketplaces-mcp-ru</b>, а в Claude Desktop бандл <b class="mono">.mcpb</b> из релизов ставится в один клик.</p>
-          <p style="margin-top:12px"><a class="btn btn-primary" href="index.html#install">Как установить</a></p>
+      </div>
+      <div class="split setup">
+        <div class="sec-head">
+          <h3>Установка коннектора</h3>
+          <p>Коннектор бесплатный. Подписка на AI Frontier не нужна. Если вам нужен только Авито, установите пакет <a href="https://github.com/ilyautov/avito-mcp-ru"><code>avito-mcp-ru</code></a>.</p>
+          <a class="btn primary" href="index.html#install">Установить бесплатно <svg class="icon out" aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
+        <div>
+          <h3>Все четыре площадки</h3>
+          <p>Выберите одну команду для запуска общего сервера.</p>
+          <code class="command">npx -y marketplaces-mcp-ru</code>
+          <code class="command">uvx marketplaces-mcp-ru</code>
+          <p>Для Claude Desktop скачайте файл <code>.mcpb</code> из <a href="https://github.com/ilyautov/marketplaces-mcp-ru/releases">GitHub Releases</a>.</p>
+        </div>
+      </div>
+      <p class="service-link">Для сверки продаж и возвратов на вашей выгрузке можно отдельно заказать <a href="https://aifrontier.tech/uslugi/ii-dlya-marketpleisov/">платный предпилот AI Frontier</a>.</p>
+    </div>
+  </section>
+
+  <section class="chapter" id="faq">
+    <div class="wrap split">
+      <h2>Частые вопросы</h2>
+      <div>
+        <details><summary><h3>Как получить API-ключ Авито?</h3></summary><p>На avito.ru: раздел Для бизнеса, пункт Интеграции, подраздел API. Авито выдаёт не ключ, а пару client_id и client_secret, которая по OAuth2 меняется на токен с ограниченным сроком жизни.</p></details>
+        <details><summary><h3>Есть ли у Авито API для объявлений и мессенджера?</h3></summary><p>Да. В каталоге 64 метода: объявления и статистика, заказы Авито Доставки, мессенджер, продвижение, отзывы и рейтинг, остатки, автозагрузка объявлений файлом, баланс и операции.</p></details>
+        <details><summary><h3>Почему API Авито отвечает 403?</h3></summary><p>Доступ к разделам у Авито выдаётся по заявке и не одинаков у всех аккаунтов. Мессенджер и Авито Доставка открываются не каждому бизнесу.</p></details>
+        <details><summary><h3>Можно поставить только Авито, без остальных маркетплейсов?</h3></summary><p>Да, для этого есть отдельный пакет avito-mcp-ru: он поднимает один сервер Авито, без остальных площадок. Внутри тот же код и тот же каталог, что в marketplaces-mcp-ru, они приходят зависимостью. Строка установки лежит в его репозитории.</p></details>
       </div>
     </div>
   </section>
 
-  <!-- FAQ -->
-  <section class="s alt" id="faq">
+  <section id="opensource">
     <div class="wrap">
-      <div class="sec-head">
-        <h2>Частые вопросы</h2>
-      </div>
-      <div class="faq">
-        <div class="faq-item">
-          <h3>Как получить API-ключ Авито?</h3>
-          <p>На avito.ru: раздел Для бизнеса, пункт Интеграции, подраздел API. Авито выдаёт не ключ, а пару client_id и client_secret, которая по OAuth2 меняется на токен с ограниченным сроком жизни.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Есть ли у Авито API для объявлений и мессенджера?</h3>
-          <p>Да. В каталоге 64 метода: объявления и статистика, заказы Авито Доставки, мессенджер, продвижение, отзывы и рейтинг, остатки, автозагрузка объявлений файлом, баланс и операции.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Почему API Авито отвечает 403?</h3>
-          <p>Доступ к разделам у Авито выдаётся по заявке и не одинаков у всех аккаунтов. Мессенджер и Авито Доставка открываются не каждому бизнесу.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Можно поставить только Авито, без остальных маркетплейсов?</h3>
-          <p>Да, для этого есть отдельный пакет avito-mcp-ru: он поднимает один сервер Авито, без остальных площадок. Внутри тот же код и тот же каталог, что в marketplaces-mcp-ru, они приходят зависимостью. Строка установки лежит в его репозитории.</p>
-        </div>
+      <div class="eyebrow">Открытый проект · MIT</div>
+      <h2>Каталог методов <em>на GitHub</em></h2>
+      <p>В репозитории есть исходный код и каталоги, из которых собраны таблицы этого справочника.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/ilyautov/marketplaces-mcp-ru">Открыть на GitHub <svg class="icon out" aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a class="btn secondary" href="https://github.com/ilyautov/avito-mcp-ru">Пакет avito-mcp-ru</a>
+        <a class="btn secondary" href="https://github.com/ilyautov/marketplaces-mcp-ru/issues">Сообщить об ошибке</a>
       </div>
     </div>
   </section>
-
-  <section class="s">
-    <div class="wrap">
-      <div class="oss">
-        <div class="kicker">открытый проект</div>
-        <h2>Каталог методов открыт. Берите, форкайте, улучшайте.</h2>
-        <p>Всё это лежит в репозитории под MIT, включая машиночитаемые каталоги, из которых собраны таблицы на этой странице. Нашли неточность в методе, поправьте или заведите issue.</p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="https://github.com/ilyautov/marketplaces-mcp-ru">★ Открыть на GitHub</a>
-          <a class="btn btn-ghost" href="https://github.com/ilyautov/avito-mcp-ru">Пакет avito-mcp-ru</a>
-          <a class="btn btn-ghost" href="https://github.com/ilyautov/marketplaces-mcp-ru/issues">Завести issue</a>
-        </div>
-        <div class="repo-line">github.com/ilyautov/marketplaces-mcp-ru</div>
-      </div>
-    </div>
-  </section>
-
 </main>
 
 <footer>
   <div class="wrap foot">
+    <p>marketplaces-mcp-ru · alpha · MIT<br>Проект <a href="https://aifrontier.tech">AI Frontier</a></p>
     <div>
-      <span class="alpha">alpha</span>
-      &nbsp; Инструмент, а не замена аналитику. Решения по цене и закупкам за вами.
-    </div>
-    <div>
-      <a href="privacy.html">Конфиденциальность</a> ·
-      <a href="https://github.com/ilyautov/marketplaces-mcp-ru">GitHub</a> ·
-      <a href="https://business-mcp-ru.aifrontier.tech/">business-mcp-ru</a> ·
-      <a href="https://t.me/gorilla_under_hood">Telegram</a> ·
-      <a href="https://ilyautov.github.io/">Все проекты</a> ·
-      Сделано в <a href="https://aifrontier.tech">AI Frontier</a> · MIT
+      <a href="privacy.html">Конфиденциальность</a>
+      <a href="https://github.com/ilyautov/marketplaces-mcp-ru">GitHub</a>
+      <a href="https://business-mcp-ru.aifrontier.tech/">business-mcp-ru</a>
+      <a href="https://moysklad-mcp-ru.aifrontier.tech/">moysklad-mcp-ru</a>
+      <a href="https://t.me/gorilla_under_hood">Telegram</a>
+      <a href="https://ilyautov.github.io/">Все проекты</a>
     </div>
   </div>
 </footer>
+<div id="copy-status" role="status"></div>
 
 </body>
 </html>

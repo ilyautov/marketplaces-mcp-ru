@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>API Ozon, Wildberries, Яндекс Маркета и Авито в ИИ-ассистенте | marketplaces-mcp-ru</title>
-<meta name="description" content="Открытый MCP-сервер для Seller API Ozon, Wildberries, Яндекс Маркета и Авито: продажи, заказы, остатки, цены, финансы, отзывы и реклама в одном подключении, 1072 методов. Работает по API-ключу кабинета, без парсеров и капчи. Ставится в один клик в Claude, Cursor, Codex и Cowork. Лицензия MIT.">
-<meta property="og:title" content="API Ozon, Wildberries, Яндекс Маркета и Авито в ИИ-ассистенте">
-<meta property="og:description" content="Кабинеты WB, Ozon, Яндекс Маркета и Авито прямо в чате. Цифры из Seller API с источником, а не из воздуха. Safety-гейт перед записью. Ставится в один клик — .mcpb, uvx или Docker.">
+<title>Бесплатный MCP для Ozon, Wildberries, Яндекс Маркета и Авито | marketplaces-mcp-ru</title>
+<meta name="description" content="Бесплатный MCP-коннектор для Ozon, Wildberries, Яндекс Маркета и Авито. Код открыт по лицензии MIT. Сверку на вашей выгрузке можно заказать в AI Frontier.">
+<meta property="og:title" content="Бесплатный MCP-коннектор для маркетплейсов">
+<meta property="og:description" content="Бесплатный MCP-коннектор для Ozon, Wildberries, Яндекс Маркета и Авито. Код открыт по лицензии MIT. Сверку на вашей выгрузке можно заказать в AI Frontier.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://marketplaces-mcp-ru.aifrontier.tech/">
 <meta property="og:image" content="https://marketplaces-mcp-ru.aifrontier.tech/assets/social-preview.png">
@@ -15,17 +15,18 @@
 <link rel="canonical" href="https://marketplaces-mcp-ru.aifrontier.tech/">
 <link rel="icon" type="image/png" href="assets/social-preview.png">
 <link rel="apple-touch-icon" href="assets/social-preview.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="demo.css">
+<script src="home.js" defer></script>
+<script src="demo.js" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
+  "@id": "https://marketplaces-mcp-ru.aifrontier.tech/#software",
   "name": "marketplaces-mcp-ru",
   "alternateName": "MCP-сервер для Ozon, Wildberries, Яндекс Маркета и Авито",
-  "description": "Открытый MCP-сервер, подключающий ИИ-ассистента к Seller API Ozon, Wildberries, Яндекс Маркета и Авито: продажи, заказы, остатки, цены, финансы, отзывы и реклама, 1072 методов со схемами и safety-гейтом перед записью.",
+  "description": "Бесплатный MCP-коннектор AI Frontier с открытым кодом по лицензии MIT. Подключает ИИ-ассистента к Seller API Ozon, Wildberries, Яндекс Маркета и Авито.",
   "applicationCategory": "BusinessApplication",
   "applicationSubCategory": "Marketplace seller automation",
   "operatingSystem": "macOS, Windows, Linux",
@@ -37,7 +38,21 @@
   "isAccessibleForFree": true,
   "inLanguage": "ru",
   "offers": {"@type": "Offer", "price": "0", "priceCurrency": "RUB"},
-  "author": {"@type": "Person", "name": "Ilya Utov", "url": "https://github.com/ilyautov"}
+  "author": {
+    "@type": "Person",
+    "@id": "https://aifrontier.tech/avtory/ilya-utov/#person",
+    "name": "Илья Утов",
+    "alternateName": "Ilya Utov",
+    "url": "https://aifrontier.tech/avtory/ilya-utov/",
+    "sameAs": ["https://github.com/ilyautov"]
+  },
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://aifrontier.tech/#organization",
+    "name": "AI Frontier",
+    "url": "https://aifrontier.tech/",
+    "founder": {"@id": "https://aifrontier.tech/avtory/ilya-utov/#person"}
+  }
 }
 </script>
 <script type="application/ld+json">
@@ -52,223 +67,263 @@
     {"@type":"Question","name":"Это безопасно? Куда уходят ключи?","acceptedAnswer":{"@type":"Answer","text":"Сервер работает там же, где ваш агент, локально. Ключи лежат в ~/.marketplace-mcp/cabinets.json (chmod 600), в репозиторий и в чат не попадают. Любое изменение в кабинете, цена или остаток, происходит только с вашим подтверждением."}},
     {"@type":"Question","name":"Работает ли с Яндекс Маркетом и Авито?","acceptedAnswer":{"@type":"Answer","text":"Да, с версии 0.5.0. Яндекс Маркет подключается по Api-Key из кабинета партнёра: заказы, товары, остатки, цены, отчёты, чаты, индекс качества. Авито по паре client_id и client_secret из раздела «Интеграции»: заказы Авито Доставки, остатки и цены объявлений, статистика, отзывы, мессенджер, продвижение."}},
     {"@type":"Question","name":"Можно поставить только один маркетплейс, без остальных?","acceptedAnswer":{"@type":"Answer","text":"Да. Кроме комбайна marketplaces-mcp-ru есть четыре отдельных пакета: ozon-mcp-ru, wildberries-mcp-ru, yandex-market-mcp-ru и avito-mcp-ru. Каждый поднимает один сервер, а код и каталог берёт из основного пакета зависимостью, поэтому правки доезжают до всех сразу."}},
-    {"@type":"Question","name":"Это бесплатно?","acceptedAnswer":{"@type":"Answer","text":"Да, открытый код под лицензией MIT. Берите, форкайте, дорабатывайте."}}
+    {"@type":"Question","name":"Нужна ли подписка на AI Frontier?","acceptedAnswer":{"@type":"Answer","text":"Нет. Коннектор marketplaces-mcp-ru можно бесплатно установить, использовать в бизнесе и дорабатывать по лицензии MIT. Условия доступа к ИИ-ассистенту и API площадок определяют их поставщики."}},
+    {"@type":"Question","name":"За что платят AI Frontier?","acceptedAnswer":{"@type":"Answer","text":"За работу с данными продавца. На предпилоте команда AI Frontier проверит на вашей выгрузке, как ИИ сверяет продажи и возвраты по артикулам. Вы получите результат проверки и рекомендацию, стоит ли запускать пилот."}}
   ]
 }
 </script>
 </head>
 <body>
+<a class="skip" href="#top">К содержанию</a>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+</svg>
 
 <header>
   <div class="wrap nav">
     <a class="brand" href="#top" aria-label="marketplaces-mcp-ru, на главную">
-      <span class="bars" aria-hidden="true"><span></span><span></span><span></span></span>
-      marketplaces-mcp-ru <small>· AI Frontier</small>
+      <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+        <path fill="currentColor" d="M7 3h22a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6H16L5 35l2-6a6 6 0 0 1-6-6V9a6 6 0 0 1 6-6Z"/>
+        <path stroke="#141019" stroke-width="4.5" d="M10 23v-7m8 7V12m8 11V8"/>
+      </svg>
+      marketplaces-mcp-ru
     </a>
-    <nav class="nav-links" aria-label="Основная навигация">
-      <a href="#how">Как это работает</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" hidden>
+      Меню <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></svg>
+    </button>
+    <nav id="navigation" aria-label="Основная навигация">
+      <a href="#how">Как работает</a>
+      <a href="#demo">Демо</a>
       <a href="#scenarios">Сценарии</a>
-      <a href="#use">Как пользоваться</a>
+      <a href="#use">Примеры</a>
       <a href="#install">Установка</a>
       <a href="#api">API</a>
       <a href="#faq">Вопросы</a>
-      <a href="https://business-mcp-ru.aifrontier.tech/">Деловые сервисы</a>
-      <a class="btn btn-primary" href="https://github.com/ilyautov/marketplaces-mcp-ru">GitHub</a>
+      <a class="github" href="https://github.com/ilyautov/marketplaces-mcp-ru">GitHub <svg class="icon out" aria-hidden="true"><use href="#arrow"/></svg></a>
     </nav>
   </div>
 </header>
 
-<main id="top">
-
-  <!-- HERO -->
+<main id="top" tabindex="-1">
   <section class="hero">
-    <div class="wrap hero-grid">
+    <div class="scene">
+      <img src="assets/ai-couriers-wide.jpg" width="1280" height="640" fetchpriority="high" alt="Горо и курьер показывают, как ИИ связывает продажи, цены, заказы и остатки на одном планшете">
+    </div>
+    <div class="wrap hero-copy">
+      <div class="eyebrow">AI Frontier <span>Открытый код · MIT</span></div>
+      <h1>Бесплатный <br><em>MCP-коннектор</em> <br>для маркетплейсов</h1>
+      <p class="markets">Wildberries <b>·</b> Ozon <b>·</b> Яндекс Маркет <b>·</b> Авито</p>
+      <p class="lead">Подключите ИИ-ассистента к кабинету продавца. Сравнивайте продажи, меняйте цены и остатки, отвечайте на отзывы прямо в чате.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="#install">Установить бесплатно <svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a class="btn secondary" href="#demo"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z"/></svg>Демо с Горо</a>
+      </div>
+      <a class="service-link" href="#sverka">Платная сверка продаж от AI Frontier</a>
+    </div>
+  </section>
+
+  <section id="how" aria-label="Как работает коннектор">
+    <div class="wrap benefits">
       <div>
-        <div class="kicker">marketplaces-mcp-ru · alpha</div>
-        <h1>Wildberries, Ozon, Яндекс Маркет и Авито <span class="accent">прямо в чате</span></h1>
-        <p class="sub">Подключает ИИ-ассистента напрямую к вашим кабинетам WB, Ozon, Яндекс Маркета и Авито. Продажи, заказы, остатки, цены, финансы, отзывы — приходят из API маркетплейса с указанием источника, а не выдумываются. Четыре кабинета в четырёх браузерах превращаются в один разговор обычными словами.</p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="https://github.com/ilyautov/marketplaces-mcp-ru" aria-label="Открыть репозиторий на GitHub">★ Открыть на GitHub</a>
-          <a class="btn btn-ghost" href="#install">Как поставить</a>
-        </div>
-        <div class="trust-mini"><span class="tl" aria-hidden="true"><i class="g"></i><i class="a"></i><i class="r"></i></span><span class="tm-text">Открытый код · MIT · 1072 методов API WB + Ozon + Яндекс Маркет + Авито, ядро выверено на реальных кабинетах</span></div>
+        <svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 28h26M6 28V17h4v11m4 0V11h4v17m4 0V4h4v24"/></svg>
+        <h2>Данные из кабинетов</h2>
+        <p>Коннектор запрашивает продажи, цены и остатки напрямую через API площадок.</p>
       </div>
-      <div class="art" role="img" aria-label="Два кабинета маркетплейсов сводятся в один ответ с источником">
-        <div class="win w1"><div class="lines"><b></b><b></b><b></b></div></div>
-        <div class="win w2"><div class="lines"><b></b><b></b><b></b></div></div>
-        <div class="signal" aria-hidden="true"><i class="r"></i><i class="a"></i><i class="g"></i></div>
+      <div>
+        <svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><path d="m16 3 11 4v8c0 6-4 11-11 14C9 26 5 21 5 15V7Z"/><path d="m11 15 4 4 7-8"/></svg>
+        <h2>Контроль изменений</h2>
+        <p>Сначала ИИ показывает новые цены или остатки. Вы решаете, что подтвердить.</p>
+      </div>
+      <div>
+        <svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5a8 8 0 0 0-2 9L3 25v4h6v-4h4v-4h3l3-3A8 8 0 1 0 16 5Z"/><circle cx="23" cy="9" r="1"/></svg>
+        <h2>Ключи остаются у вас</h2>
+        <p>При локальной установке ключи хранятся на вашем устройстве.</p>
       </div>
     </div>
   </section>
 
-  <!-- PROOF -->
-  <section class="proof">
-    <div class="wrap">
-      <div class="kicker">откуда берётся цифра</div>
-      <h2>«Сколько я продал на этой неделе?»</h2>
-      <p class="proof-lead">Обычный ассистент ответит уверенно и правдоподобно — и назовёт число из воздуха. Спросите его дважды и получите два разных ответа:</p>
-      <div class="nums" aria-label="Разные выдуманные числа при повторных вопросах">
-        <span class="n">412 000</span><span class="ne">≠</span>
-        <span class="n">380 500</span><span class="ne">≠</span>
-        <span class="n">445 200</span>
-      </div>
-      <p class="small">Модель не смотрит в кабинет — она достраивает похоже выглядящую цифру. Для решения о закупке или цене на такой цифре опираться нельзя. А браузерные агенты спотыкаются о капчу и авторизацию.</p>
-      <p class="verdict">Здесь цифра берётся из <b>ответа маркетплейса</b> — с методом и полем, из которого она пришла. Не пересказ, не догадка.</p>
-    </div>
-  </section>
-
-  <!-- HOW IT WORKS -->
-  <section class="s" id="how">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2>Почему это не обёртка вокруг чата</h2>
-        <p>«Подключите AI к продажам» обычно значит чат, который уверенно врёт цифрами или ломается о капчу. Здесь три принципа против этого.</p>
-      </div>
-      <div class="grid3">
-        <div class="card">
-          <div class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
-          <h3>Цифры из Seller API</h3>
-          <p>Продажи, остатки, цены, финансы приходят из ответа Wildberries, Ozon, Яндекс Маркета и Авито с указанием источника и полей. Не пересказ и не «прикидка» модели.</p>
+  <section class="chapter" id="demo" aria-labelledby="demo-title">
+    <div class="wrap demo-layout">
+      <div>
+        <div class="eyebrow">Бесплатный MCP для маркетплейсов</div>
+        <h2 id="demo-title">Чат с <em>Горо</em></h2>
+        <p class="demo-intro">Выберите запрос. Горо покажет возможности коннектора на <a href="privacy.html#demo-privacy">тестовых данных</a>. Демо работает без ИИ и доступа к кабинетам.</p>
+        <div class="demo-tasks" role="group" aria-label="Отправить готовый запрос Горо" hidden>
+          <button type="button" data-task="profit" aria-controls="demo-reply">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5v15h18M6 7l6 6 3-3 6 6m-5 0h5v-5"/></svg>
+            <span>Почему упала прибыль на Ozon?</span>
+          </button>
+          <button type="button" data-task="stock" aria-controls="demo-reply">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m3 7 9-5 9 5v10l-9 5-9-5Zm0 0 9 5 9-5m-9 5v10m-5-17 9 5"/></svg>
+            <span>Что закончится за неделю?</span>
+          </button>
+          <button type="button" data-task="price" aria-controls="demo-reply">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h10l9 9-10 10-9-9Z"/><circle cx="8" cy="8" r="1.5"/></svg>
+            <span>Снизь цены на залежавшиеся товары</span>
+          </button>
+          <button type="button" data-task="review" aria-controls="demo-reply">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H9l-6 4V6a3 3 0 0 1 3-3ZM8 9h8m-8 4h5"/></svg>
+            <span>Ответь на негативные отзывы</span>
+          </button>
         </div>
-        <div class="card">
-          <div class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
-          <h3>Safety-гейт перед записью</h3>
-          <p>Прежде чем поменять цену или остаток, агент показывает что именно изменится и просит подтверждение. Случайно «уронить цену втрое» не выйдет.</p>
+        <noscript><p>Чтобы попробовать демо, включите JavaScript или <a href="#use">посмотрите примеры запросов</a>.</p></noscript>
+      </div>
+      <div class="demo-stage" hidden>
+        <div class="demo-chat">
+          <div class="demo-speaker">
+            <div class="demo-portrait" aria-hidden="true"></div>
+            <div>
+              <h3>Горо</h3>
+              <span id="demo-presence">Тестовый магазин</span>
+            </div>
+            <button type="button" id="demo-reset">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M4 9a9 9 0 1 1 1 9"/></svg>
+              Сбросить демо
+            </button>
+          </div>
+          <div id="demo-reply" role="log" aria-label="Переписка с Горо" aria-live="polite" tabindex="0"></div>
+          <div class="demo-replies" role="group" aria-label="Ответить Горо"></div>
         </div>
-        <div class="card">
-          <div class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
-          <h3>Без браузера и капчи</h3>
-          <p>Обращение идёт по токену кабинета напрямую в API. Никаких браузерных сценариев, капч и падающих авторизаций. Ключи лежат локально у вас.</p>
+        <div class="demo-foot">
+          <span>Только готовые реплики</span>
+          <a href="#install">Установить бесплатно <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
       </div>
     </div>
   </section>
 
   <!-- SCENARIOS -->
-  <section class="s alt killer" id="scenarios">
+  <section class="chapter" id="scenarios">
     <div class="wrap">
       <div class="sec-head">
-        <h2>Готовые сценарии, а не только сырой API</h2>
-        <p>Внутри 1072 методов API четырёх площадок: Wildberries, Ozon, Яндекс Маркет, Авито. Поверх них — пошаговые сценарии под ежедневные задачи продавца: с трактовкой результата и типичными ошибками.</p>
+        <div class="eyebrow">Сценарии</div>
+        <h2>Аналитика и управление</h2>
+        <p>Для анализа достаточно прав на чтение. Чтобы изменить цены, обновить остатки или отправить ответ, нужны права на запись. Перед подтверждением проверьте, что предлагает ИИ.</p>
       </div>
       <div class="grid3">
         <div class="card">
-          <span class="tl" aria-hidden="true"><i class="g"></i><i class="a"></i><i class="r"></i></span>
-          <h3>Планировщик дозаказа</h3>
-          <p>Считает дни покрытия по остаткам и продажам и подсказывает, что пора дозаказать, пока не ушло в out-of-stock.</p>
-          <div class="proofline">Остатки и скорость продаж — из API, а не на глаз.</div>
-          <span class="tag">что пора дозаказать</span>
+          <div class="source">Ozon</div>
+          <h3>Обнови цены</h3>
+          <p>«Сравни продажи на Ozon за две последние полные недели. По каким артикулам упала выручка?»</p>
+          <p>«Покажи, как изменятся цены на R-12 и R-14, если снизить их на 5 %. Обнови цены только после моего подтверждения».</p>
+          <div class="proofline">Сверьте старые и новые цены по каждому артикулу. Проверьте, сколько останется после комиссии и доставки.</div>
         </div>
         <div class="card">
-          <span class="tl" aria-hidden="true"><i class="g"></i><i class="a"></i><i class="r"></i></span>
-          <h3>Аудит цен</h3>
-          <p>Показывает товары с красным индексом цены на Ozon и сравнивает ваши цены с рынком. Меняет цену только с вашим подтверждением.</p>
-          <div class="proofline">Индекс цены и позиции — из ответа маркетплейса.</div>
-          <span class="tag">красный индекс цены</span>
+          <div class="source">Wildberries</div>
+          <h3>Обнови остатки</h3>
+          <p>«На складе в Казани я насчитал 12 рюкзаков R-12. Сколько указано в кабинете Wildberries? Покажи разницу».</p>
+          <p>«После моего подтверждения обнови остаток R-12 на этом складе до 12 штук».</p>
+          <div class="proofline">Сверьте склад и артикул. Если в кабинете было 15 штук, после обновления останется 12.</div>
         </div>
         <div class="card">
-          <span class="tl" aria-hidden="true"><i class="g"></i><i class="a"></i><i class="r"></i></span>
-          <h3>Сводка отзывов</h3>
-          <p>Собирает отзывы ниже 4 звёзд за период и группирует жалобы по товару — видно, где системная проблема, а где единичный случай.</p>
-          <div class="proofline">Отзывы тянутся из кабинета, группировка — кодом.</div>
-          <span class="tag">жалобы по товару</span>
+          <div class="source">Авито</div>
+          <h3>Ответь на отзывы</h3>
+          <p>«На что чаще всего жалуются покупатели на Авито? Сгруппируй отзывы за неделю по темам и посчитай жалобы».</p>
+          <p>«Покажи черновики для отзывов, на которые я ещё не ответил. После моего подтверждения отправь только одобренные ответы».</p>
+          <div class="proofline">Проверьте факты и обещания покупателю. После отправки ответ проходит модерацию Авито.</div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- HOW TO USE -->
-  <section class="s" id="use">
-    <div class="wrap">
+  <section class="chapter" id="use">
+    <div class="wrap split">
       <div class="sec-head">
-        <h2>Как пользоваться: скажите обычными словами</h2>
-        <p>Запоминать методы не нужно. Опишите задачу по-русски, агент подберёт нужный метод или сценарий и проведёт по шагам, спросив, чего не хватает.</p>
+        <div class="eyebrow">В чате</div>
+        <h2>Примеры запросов</h2>
+        <p>Выберите запрос и отправьте его своему ассистенту после подключения кабинета. Замените период или площадку на свои.</p>
+        <a class="more" href="#install">Как подключить кабинет <svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg></a>
       </div>
       <div class="usage">
         <div class="ucard">
-          <h3>Продажи и сравнение площадок</h3>
-          <span class="prompt">покажи продажи за неделю на WB и Ozon и сравни</span>
-          <span class="prompt">сделай ABC-анализ по выручке и покажи товары-хвост</span>
+          <h3>Продажи и выручка</h3>
+          <span class="prompt">Сравни продажи на Wildberries и Ozon за прошлую неделю.</span>
+          <span class="prompt">Сделай ABC-анализ по выручке. Какие товары приносят меньше всего?</span>
         </div>
         <div class="ucard">
           <h3>Остатки и закупки</h3>
-          <span class="prompt">что пора дозаказать, посчитай дни покрытия</span>
-          <span class="prompt">какие товары рискуют уйти в out-of-stock</span>
+          <span class="prompt">На сколько дней хватит запасов при текущем темпе продаж?</span>
+          <span class="prompt">Поставка через 10 дней. Какие товары могут закончиться раньше?</span>
         </div>
         <div class="ucard">
           <h3>Цены и финансы</h3>
-          <span class="prompt">какие товары на Ozon с красным индексом цены</span>
-          <span class="prompt">вытащи финотчёт реализации WB за прошлый месяц</span>
+          <span class="prompt">У каких товаров на Ozon красный индекс цены?</span>
+          <span class="prompt">Покажи отчёт о реализации на Wildberries за прошлый месяц.</span>
         </div>
         <div class="ucard">
-          <h3>Не уверены, с чего начать</h3>
-          <span class="prompt">что ты умеешь по моему кабинету</span>
-          <span class="prompt">собери отзывы ниже 4 звёзд и сгруппируй жалобы</span>
+          <h3>Кабинеты и отзывы</h3>
+          <span class="prompt">К каким кабинетам у тебя есть доступ и что в них можно проверить?</span>
+          <span class="prompt">Собери отзывы с оценкой ниже четырёх звёзд и сгруппируй жалобы по темам.</span>
         </div>
       </div>
-      <p class="small" style="color:var(--mute);margin-top:20px;max-width:62ch">
-        Совет: первым делом скажите <b class="mono">«что ты умеешь по моему кабинету»</b> — агент покажет готовые сценарии для WB, Ozon, Яндекс Маркета и Авито. Несколько магазинов подключаются и переключаются прямо из чата.
-      </p>
     </div>
   </section>
 
-  <!-- INSTALL -->
-  <section class="s alt" id="install">
+  <section class="chapter" id="install">
     <div class="wrap">
-      <div class="sec-head">
-        <h2>Установка</h2>
-        <p>Несколько способов, результат один. От вас нужны только ключи кабинета — зависимости ставятся сами при первом запуске.</p>
+      <div class="split">
+        <div class="sec-head">
+          <div class="eyebrow">Бесплатно · MIT</div>
+          <h2>Установка коннектора</h2>
+          <p>Коннектором можно бесплатно пользоваться и в бизнесе. Подписка на AI Frontier не нужна. Для подключения понадобятся ИИ-ассистент с поддержкой MCP и ключи от кабинета продавца.</p>
+          <a class="more" href="#api">Где взять ключи API <svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+        <div class="instructions">
+          <details open>
+            <summary>Claude Desktop</summary>
+            <p>Скачайте файл <code>.mcpb</code> из <a href="https://github.com/ilyautov/marketplaces-mcp-ru/releases">GitHub Releases</a> и дважды нажмите на него. Claude Desktop установит расширение и предложит ввести ключи. Один файл подходит для всех четырёх площадок.</p>
+          </details>
+          <details>
+            <summary>Claude Code и Cowork</summary>
+            <p>Попросите ассистента установить <code>marketplaces-mcp-ru</code>. Он проведёт вас по шагам установки. Перед вводом ключей убедитесь, что используете локальный мастер настройки.</p>
+          </details>
+          <details>
+            <summary>Codex, VS Code, Cursor и терминал</summary>
+            <p>Для запуска через Node.js используйте команду</p>
+            <code class="command">npx -y marketplaces-mcp-ru</code>
+            <p>Для запуска через uv из PyPI</p>
+            <code class="command">uvx marketplaces-mcp-ru</code>
+            <p>Каждая команда запускает общий сервер. Отдельно доступны <code>wb-mcp</code>, <code>ozon-mcp</code>, <code>ozon-perf-mcp</code>, <code>yandex-mcp</code> и <code>avito-mcp</code>.</p>
+            <p>Для Codex запустите <code>python3 install.py --client codex</code> из корня клонированного репозитория. Установщик скопирует приложение и выведет команды <code>codex mcp add</code>. Кнопки установки для VS Code и Cursor есть в <a href="https://github.com/ilyautov/marketplaces-mcp-ru#установка">README</a>.</p>
+          </details>
+          <details>
+            <summary>Docker</summary>
+            <p>Пример для Wildberries. Задайте <code>WB_API_TOKEN</code> в локальном окружении. Docker передаст переменную в контейнер.</p>
+            <code class="command">docker run -i --rm -e WB_API_TOKEN ghcr.io/ilyautov/marketplaces-mcp-ru</code>
+            <p>Образ запускает сервер по stdio. Для удалённого доступа предусмотрен HTTP-режим с <code>MCP_TRANSPORT=http</code>.</p>
+          </details>
+          <details>
+            <summary>Проверка после установки</summary>
+            <p>Команда проверит наличие ключей и отправит тестовый запрос к API каждой подключённой площадки.</p>
+            <code class="command">uvx marketplaces-mcp-ru doctor --live</code>
+            <p>В отчёте видно, сколько инструментов загрузилось и какие кабинеты отвечают. При ошибке авторизации проверьте ключи и права доступа.</p>
+          </details>
+        </div>
       </div>
-      <div class="steps">
-        <div class="step">
-          <div>
-            <h3>Claude Desktop — в один клик</h3>
-            <p>Скачайте <b class="mono">.mcpb</b> из <a href="https://github.com/ilyautov/marketplaces-mcp-ru/releases">GitHub Releases</a> и дважды кликните. Claude Desktop сам поставит расширение и спросит ключи. Без терминала и Gatekeeper. Один бандл поднимает WB + Ozon + Performance + Яндекс Маркет + Авито сразу.</p>
-          </div>
+      <aside class="teaser" id="sverka" aria-labelledby="sverka-title">
+        <div class="t-txt">
+          <div class="eyebrow">Платная услуга AI Frontier</div>
+          <h3 id="sverka-title">Сверка продаж и возвратов</h3>
+          <p>На предпилоте проверим, как ИИ сверяет продажи и возвраты по артикулам на вашей выгрузке. Покажем, где нужна ручная проверка, и объясним, стоит ли запускать пилот.</p>
         </div>
-        <div class="step">
-          <div>
-            <h3>Попросить своего ИИ — без терминала</h3>
-            <p>Откройте Claude или Cowork и скажите «установи marketplaces-mcp-ru». Агент проведёт по встроенному скиллу установки. В Claude Code ставится полностью сам.</p>
-          </div>
-        </div>
-        <div class="step">
-          <div>
-            <h3>Для разработчиков — npx / uvx</h3>
-            <p><b class="mono">npx -y marketplaces-mcp-ru</b> — та же строка, что в конфигах всех MCP-клиентов, Python ставить не нужно. <b class="mono">uvx marketplaces-mcp-ru</b> запускает объединённый сервер прямо из PyPI. Отдельные серверы — командами <b class="mono">wb-mcp</b> / <b class="mono">ozon-mcp</b> / <b class="mono">ozon-perf-mcp</b> / <b class="mono">yandex-mcp</b> / <b class="mono">avito-mcp</b>. В VS Code и Cursor ставится кнопкой из <a href="https://github.com/ilyautov/marketplaces-mcp-ru#установка">README</a>.</p>
-          </div>
-        </div>
-        <div class="step">
-          <div>
-            <h3>Docker — без Python на машине</h3>
-            <p><b class="mono">docker run -i --rm -e WB_API_TOKEN=… ghcr.io/ilyautov/marketplaces-mcp-ru</b> — тот же сервер по stdio. Этот образ указан в MCP Registry как OCI-пакет. Для удалённого доступа есть HTTP-режим (<b class="mono">MCP_TRANSPORT=http</b>).</p>
-          </div>
-        </div>
-      </div>
-      <p class="small" style="margin-top:16px">Проверка после установки: <b class="mono">uvx marketplaces-mcp-ru doctor --live</b> — по каждому маркетплейсу покажет, сколько инструментов загрузилось, найдены ли ключи и отвечает ли кабинет.</p>
-      <div class="stacks">
-        <span class="chip">Claude Desktop — .mcpb</span>
-        <span class="chip">Claude Code / Cowork — родной</span>
-        <span class="chip">Codex — mcp add</span>
-        <span class="chip">Cursor / VS Code — в один клик</span>
-        <span class="chip">Docker — ghcr.io</span>
-        <span class="chip">Gemini — GEMINI.md</span>
-      </div>
-      <p class="small" style="color:var(--mute);margin-top:16px">Где взять ключи: Wildberries — seller.wildberries.ru → Настройки → Доступ к API; Ozon — seller.ozon.ru → Настройки → API-ключи. Ключи хранятся локально (<b class="mono">chmod 600</b>), в репозиторий и в чат не попадают.</p>
+        <a class="btn secondary" href="https://aifrontier.tech/uslugi/ii-dlya-marketpleisov/">Условия и цена предпилота</a>
+      </aside>
     </div>
   </section>
 
   <!-- СТРАНИЦЫ ПО МАРКЕТПЛЕЙСАМ -->
-  <section class="s" id="api">
+  <section class="chapter" id="api">
     <div class="wrap">
       <div class="sec-head">
-        <h2>API каждого маркетплейса по отдельности</h2>
-        <p>Где взять ключ, что внутри каждого раздела и что означают ошибки, на которые уходит больше всего времени. Карты методов собраны из тех же каталогов, которые грузит сервер.</p>
+        <h2>API маркетплейсов</h2>
+        <p>В коннекторе 1072 метода API. В справочнике каждой площадки собраны инструкции по подключению, список методов и разбор частых ошибок.</p>
       </div>
       <div class="usage">
         <div class="ucard">
           <h3><a href="ozon-api.html">API Ozon Seller</a></h3>
-          <p>486 методов: Seller API и Performance API. Client-Id и Api-Key, дрейф версий v3, v4, v5, разбор 401, 404 и 405. Отдельным пакетом: <a href="https://github.com/ilyautov/ozon-mcp-ru"><b class="mono">ozon-mcp-ru</b></a>.</p>
+          <p>536 методов Seller API и Performance API. Client-Id и Api-Key, различия версий v3, v4 и v5, разбор 401, 404 и 405. Отдельным пакетом: <a href="https://github.com/ilyautov/ozon-mcp-ru"><b class="mono">ozon-mcp-ru</b></a>.</p>
         </div>
         <div class="ucard">
           <h3><a href="wildberries-api.html">API Wildberries</a></h3>
@@ -276,99 +331,94 @@
         </div>
         <div class="ucard">
           <h3><a href="yandex-market-api.html">API Яндекс Маркета</a></h3>
-          <p>165 методов Partner API. Api-Key из кабинета партнёра и ловушка с идентификаторами бизнеса и кампании. Отдельным пакетом: <a href="https://github.com/ilyautov/yandex-market-mcp-ru"><b class="mono">yandex-market-mcp-ru</b></a>.</p>
+          <p>165 методов Partner API. Api-Key из кабинета партнёра и различия между идентификаторами бизнеса и кампании. Отдельным пакетом: <a href="https://github.com/ilyautov/yandex-market-mcp-ru"><b class="mono">yandex-market-mcp-ru</b></a>.</p>
         </div>
         <div class="ucard">
           <h3><a href="avito-api.html">API Авито</a></h3>
           <p>64 метода: объявления, заказы Авито Доставки, мессенджер, продвижение. Пара client_id и client_secret по OAuth2. Отдельным пакетом: <a href="https://github.com/ilyautov/avito-mcp-ru"><b class="mono">avito-mcp-ru</b></a>.</p>
         </div>
         <div class="ucard">
-          <h3><a href="https://business-mcp-ru.aifrontier.tech/">Деловые сервисы: hh.ru, VK, ЭДО, маркировка</a></h3>
-          <p>Второй набор тех же рук и того же устройства: 698 методов hh.ru, VK, Диадока, СБИС и Честного знака. Каталог, три инструмента, гейт перед записью.</p>
+          <h3><a href="https://business-mcp-ru.aifrontier.tech/">Деловые сервисы</a></h3>
+          <p>Отдельный коннектор для hh.ru, VK, Диадока, СБИС и Честного знака.</p>
         </div>
       </div>
     </div>
   </section>
 
   <!-- FAQ -->
-  <section class="s" id="faq">
-    <div class="wrap">
+  <section class="chapter" id="faq">
+    <div class="wrap split">
       <div class="sec-head">
         <h2>Частые вопросы</h2>
         <p>Ключи, ошибки авторизации, безопасность и лицензия.</p>
       </div>
       <div class="faq">
-        <div class="faq-item">
-          <h3>Как получить API-ключ Ozon, Wildberries, Яндекс Маркета и Авито?</h3>
+        <details class="faq-item">
+          <summary><h3>Как получить API-ключ Ozon, Wildberries, Яндекс Маркета и Авито?</h3></summary>
           <p>Ozon: seller.ozon.ru, раздел Настройки, пункт API-ключи (нужны Client-Id и Api-Key). Wildberries: seller.wildberries.ru, Настройки, Доступ к API. Яндекс Маркет: partner.market.yandex.ru, Настройки, Доступ к API (Api-Key). Авито: avito.ru, Для бизнеса, Интеграции, API (пара client_id и client_secret). Сервер спросит ключи при первом запуске и положит их в ~/.marketplace-mcp/cabinets.json с правами chmod 600.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Почему API отвечает 401, хотя ключ верный?</h3>
+        </details>
+        <details class="faq-item">
+          <summary><h3>Почему API отвечает 401, хотя ключ верный?</h3></summary>
           <p>Две частые причины. Первая: активный кабинет в ~/.marketplace-mcp/cabinets.json имеет приоритет над переменными окружения, поэтому проверьте этот файл раньше env. Вторая, для Wildberries: токен уходит в заголовок Authorization без префикса Bearer. Команда uvx marketplaces-mcp-ru doctor --live покажет по каждому маркетплейсу, сколько инструментов загрузилось, найдены ли ключи и отвечает ли кабинет.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Что такое MCP и зачем он продавцу?</h3>
+        </details>
+        <details class="faq-item">
+          <summary><h3>Что такое MCP и зачем он продавцу?</h3></summary>
           <p>MCP (Model Context Protocol) это открытый стандарт, по которому ИИ-ассистент подключает внешние инструменты. Проект превращает API Wildberries, Ozon, Яндекс Маркета и Авито в инструменты, которые агент вызывает сам, по вопросу на русском языке.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Чем это лучше парсеров и браузерных ботов?</h3>
+        </details>
+        <details class="faq-item">
+          <summary><h3>Чем это лучше парсеров и браузерных ботов?</h3></summary>
           <p>Это прямой Seller API по токену, а не разбор веб-страниц: нет капчи, нет блокировок, данные приходят структурированными. Плюс защита от случайного изменения цены или остатка.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Это безопасно? Куда уходят ключи?</h3>
+        </details>
+        <details class="faq-item">
+          <summary><h3>Это безопасно? Куда уходят ключи?</h3></summary>
           <p>Сервер работает там же, где ваш агент, локально. Ключи лежат в ~/.marketplace-mcp/cabinets.json (chmod 600), в репозиторий и в чат не попадают. Любое изменение в кабинете, цена или остаток, происходит только с вашим подтверждением.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Работает ли с Яндекс Маркетом и Авито?</h3>
+        </details>
+        <details class="faq-item">
+          <summary><h3>Работает ли с Яндекс Маркетом и Авито?</h3></summary>
           <p>Да, с версии 0.5.0. Яндекс Маркет подключается по Api-Key из кабинета партнёра: заказы, товары, остатки, цены, отчёты, чаты, индекс качества. Авито по паре client_id и client_secret из раздела «Интеграции»: заказы Авито Доставки, остатки и цены объявлений, статистика, отзывы, мессенджер, продвижение.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Можно поставить только один маркетплейс, без остальных?</h3>
+        </details>
+        <details class="faq-item">
+          <summary><h3>Можно поставить только один маркетплейс, без остальных?</h3></summary>
           <p>Да. Кроме комбайна marketplaces-mcp-ru есть четыре отдельных пакета: ozon-mcp-ru, wildberries-mcp-ru, yandex-market-mcp-ru и avito-mcp-ru. Каждый поднимает один сервер, а код и каталог берёт из основного пакета зависимостью, поэтому правки доезжают до всех сразу.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Это бесплатно?</h3>
-          <p>Да, открытый код под лицензией MIT. Берите, форкайте, дорабатывайте.</p>
-        </div>
+        </details>
+        <details class="faq-item">
+          <summary><h3>Нужна ли подписка на AI Frontier?</h3></summary>
+          <p>Нет. Коннектор marketplaces-mcp-ru можно бесплатно установить, использовать в бизнесе и дорабатывать по лицензии MIT. Условия доступа к ИИ-ассистенту и API площадок определяют их поставщики.</p>
+        </details>
+        <details class="faq-item">
+          <summary><h3>За что платят AI Frontier?</h3></summary>
+          <p>За работу с данными продавца. На предпилоте команда AI Frontier проверит на вашей выгрузке, как ИИ сверяет продажи и возвраты по артикулам. Вы получите результат проверки и рекомендацию, стоит ли запускать пилот.</p>
+        </details>
       </div>
     </div>
   </section>
 
-  <!-- OPEN SOURCE CTA -->
-  <section class="s" id="opensource">
+  <section id="opensource">
     <div class="wrap">
-      <div class="oss">
-        <div class="kicker">открытый проект</div>
-        <h2>Это всё в опен-сорсе. Берите, форкайте, улучшайте.</h2>
-        <p>Открытый инструмент для продавцов Wildberries, Ozon, Яндекс Маркета и Авито под MIT: проверенное вручную ядро (продажи, остатки, цены, финансы, отзывы) выверено на реальных кабинетах, остальные методы импортированы из спецификаций как карта для разведки. Поставьте звезду, чтобы проект нашли другие. Нашли косяк или есть идея — заводите issue.</p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="https://github.com/ilyautov/marketplaces-mcp-ru">★ Открыть на GitHub</a>
-          <a class="btn btn-ghost" href="https://github.com/ilyautov/marketplaces-mcp-ru/issues">Завести issue</a>
-        </div>
-        <div class="repo-line">github.com/ilyautov/marketplaces-mcp-ru</div>
+      <div class="eyebrow">Открытый проект · MIT</div>
+      <h2>Код коннектора <em>на GitHub</em></h2>
+      <p>Продажи, остатки, цены, финансы и отзывы проверяли на реальных кабинетах. Остальные методы импортированы из спецификаций площадок. Перед использованием сверьтесь с актуальной документацией.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/ilyautov/marketplaces-mcp-ru">Открыть на GitHub <svg class="icon out" aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a class="btn secondary" href="https://github.com/ilyautov/marketplaces-mcp-ru/issues">Сообщить об ошибке</a>
       </div>
     </div>
   </section>
-
 </main>
 
 <footer>
   <div class="wrap foot">
+    <p>marketplaces-mcp-ru · alpha · MIT<br>Проект <a href="https://aifrontier.tech">AI Frontier</a></p>
     <div>
-      <span class="alpha">alpha</span>
-      &nbsp; Инструмент, а не замена аналитику. Решения по цене и закупкам — за вами.
-    </div>
-    <div>
-      <a href="privacy.html">Конфиденциальность</a> ·
-      <a href="https://github.com/ilyautov/marketplaces-mcp-ru">GitHub</a> ·
-      <a href="https://business-mcp-ru.aifrontier.tech/">business-mcp-ru</a> ·
-      <a href="https://moysklad-mcp-ru.aifrontier.tech/">moysklad-mcp-ru</a> ·
-      <a href="https://t.me/gorilla_under_hood">Telegram</a> ·
-      <a href="https://ilyautov.github.io/">Все проекты</a> ·
-      Сделано в <a href="https://aifrontier.tech">AI Frontier</a> · MIT
+      <a href="privacy.html">Конфиденциальность</a>
+      <a href="https://github.com/ilyautov/marketplaces-mcp-ru">GitHub</a>
+      <a href="https://business-mcp-ru.aifrontier.tech/">business-mcp-ru</a>
+      <a href="https://moysklad-mcp-ru.aifrontier.tech/">moysklad-mcp-ru</a>
+      <a href="https://t.me/gorilla_under_hood">Telegram</a>
+      <a href="https://ilyautov.github.io/">Все проекты</a>
     </div>
   </div>
 </footer>
-
+<div id="copy-status" role="status"></div>
 </body>
 </html>

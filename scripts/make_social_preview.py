@@ -1,120 +1,94 @@
 #!/usr/bin/env python3
-"""Generate assets/social-preview.png (1280x640) for GitHub Social preview.
+"""Render the shared README and documentation cover for marketplace sellers.
 
-House style (matches humanizer-ru / small-business-ru): dark background, bold
-monospace title with a coloured accent, stat chips, a before/after diff line,
-and the client list bottom-right. Brand colours: ochre #B5491F, orange #D97757,
-green #2D7D4F.
-
-Run: python3 scripts/make_social_preview.py
+Run python3 scripts/make_social_preview.py with Pillow and matplotlib.
+Install DIN Condensed Bold and PT Sans Narrow Bold for the original typography.
 """
 from __future__ import annotations
 
-import glob
-import os
+from pathlib import Path
 
+from matplotlib.font_manager import FontProperties, findfont
 from PIL import Image, ImageDraw, ImageFont
+from PIL.PngImagePlugin import PngInfo
 
-W, H = 1280, 640
-MARGIN = 80
-
-# brand + ui palette
-BG_TOP = (13, 17, 23)
-BG_BOT = (17, 22, 33)
-TITLE = (230, 237, 243)
-ORANGE = (217, 119, 87)     # #D97757
-OCHRE = (181, 73, 31)       # #B5491F
-GREEN = (84, 184, 124)      # readable green on dark (brand #2D7D4F lightened)
-SUBTITLE = (148, 158, 169)
-CHIP_BORDER = (52, 60, 70)
-CHIP_TEXT = (201, 209, 217)
-RED = (229, 99, 91)
-
-_MPL = glob.glob(
-    os.path.join(os.path.dirname(__import__("matplotlib").__file__),
-                 "mpl-data/fonts/ttf")
-)[0]
-BOLD = os.path.join(_MPL, "DejaVuSansMono-Bold.ttf")
-REG = os.path.join(_MPL, "DejaVuSansMono.ttf")
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / "assets"
+PAPER = "#FFFBF3"
+INK = "#1B101D"
+LIME = "#DAFA15"
+LEFT, RIGHT = 42, 528
+HEADLINE = ("Управляйте", "маркетплейсами", "через ИИ")
+MARKETS = ("Wildberries · Ozon", "Яндекс Маркет · Авито")
+PROMPTS = ("Сравни продажи", "Обнови цены и остатки", "Ответь на отзывы")
 
 
-def font(path, size):
-    return ImageFont.truetype(path, size)
+def font(size: int, *, display: bool = False) -> ImageFont.FreeTypeFont:
+    try:
+        if display:
+            return ImageFont.truetype("DIN Condensed Bold.ttf", size)
+        return ImageFont.truetype("PTSans.ttc", size, index=2)
+    except OSError:
+        families = ["PT Sans Narrow", "DejaVu Sans"]
+        if display:
+            families.insert(0, "DIN Condensed")
+        props = FontProperties(family=families, weight="bold")
+        return ImageFont.truetype(findfont(props), size)
 
 
-def text_w(draw, s, f):
-    return draw.textbbox((0, 0), s, font=f)[2]
+def fit(face: ImageFont.FreeTypeFont, labels, limit: float) -> ImageFont.FreeTypeFont:
+    width = max(face.getlength(text) for text in labels)
+    if width > limit:
+        return face.font_variant(size=int(face.size * limit / width))
+    return face
 
 
-def chip(draw, x, y, label, f, *, accent=None):
-    """Draw a rounded stat chip; return its right edge x."""
-    pad_x, h = 22, 56
-    tw = text_w(draw, label, f)
-    w = tw + pad_x * 2
-    border = accent or CHIP_BORDER
-    draw.rounded_rectangle([x, y, x + w, y + h], radius=14, outline=border, width=2)
-    ty = y + (h - (draw.textbbox((0, 0), label, font=f)[3])) // 2 - 4
-    draw.text((x + pad_x, ty), label, font=f, fill=accent or CHIP_TEXT)
-    return x + w
+def draw_headline(cover: Image.Image) -> None:
+    # Angle only the lettering, in the direction of the courier's backpack.
+    layer = Image.new("RGBA", (600, 320))
+    draw = ImageDraw.Draw(layer)
+    rows = [(117, 90, PAPER), (196, 84, PAPER), (273, 94, LIME)]
+    for line, (baseline, size, color) in zip(HEADLINE, rows):
+        label = line.upper()
+        face = fit(font(size, display=True), [label], 500)
+        draw.text((LEFT, baseline + 4), label, font=face, fill=INK, anchor="ls", stroke_width=2)
+        draw.text((LEFT, baseline), label, font=face, fill=color, anchor="ls", stroke_width=1)
+    title = layer.transform(layer.size, Image.Transform.AFFINE,
+                            (1, 0.12, -33, 0.05, 1, -2), Image.Resampling.BICUBIC)
+    cover.paste(title, (0, 0), title)
 
 
-def main():
-    img = Image.new("RGB", (W, H), BG_TOP)
-    # subtle vertical gradient
-    px = img.load()
-    for yy in range(H):
-        t = yy / H
-        c = tuple(int(BG_TOP[i] + (BG_BOT[i] - BG_TOP[i]) * t) for i in range(3))
-        for xx in range(W):
-            px[xx, yy] = c
-    d = ImageDraw.Draw(img)
+def render() -> Image.Image:
+    with Image.open(ASSETS / "ai-couriers-wide.jpg") as art:
+        cover = art.convert("RGB")
 
-    f_title = font(BOLD, 78)
-    f_sub = font(REG, 34)
-    f_chip = font(REG, 28)
-    f_diff = font(BOLD, 30)
-    f_foot = font(REG, 27)
+    draw_headline(cover)
+    draw = ImageDraw.Draw(cover)
+    names = fit(font(58), MARKETS, RIGHT - LEFT)
+    for row, line in enumerate(MARKETS):
+        draw.text((LEFT, 343 + row * 58), line, fill=PAPER, font=names, anchor="ls")
 
-    # --- title: marketplaces-mcp + -ru accent + ochre square ---
-    ty = 132
-    x = MARGIN
-    d.text((x, ty), "marketplaces-mcp", font=f_title, fill=TITLE)
-    x += text_w(d, "marketplaces-mcp", f_title)
-    d.text((x, ty), "-ru", font=f_title, fill=ORANGE)
-    x += text_w(d, "-ru", f_title) + 18
-    sq = 58
-    sy = ty + 12
-    d.rounded_rectangle([x, sy, x + sq, sy + sq], radius=10, fill=OCHRE)
+    message = fit(font(56), PROMPTS, RIGHT - LEFT)
+    for row, prompt in enumerate(PROMPTS):
+        verb, rest = prompt.split(" ", 1)
+        y = 482 + row * 60
+        draw.text((LEFT, y), verb, fill=LIME, font=message, anchor="ls")
+        x = LEFT + message.getlength(verb + " ")
+        draw.text((x, y), rest, fill=PAPER, font=message, anchor="ls",
+                  stroke_width=2, stroke_fill=INK)
+    return cover
 
-    # --- subtitle ---
-    d.text((MARGIN, 268), "Прямой доступ ИИ к Seller API Wildberries и Ozon",
-           font=f_sub, fill=SUBTITLE)
 
-    # --- stat chips ---
-    cy = 348
-    cx = MARGIN
-    cx = chip(d, cx, cy, "793 метода", f_chip, accent=GREEN) + 18
-    cx = chip(d, cx, cy, "safety-гейт на запись", f_chip) + 18
-    cx = chip(d, cx, cy, "4 клиента", f_chip) + 18
-    cx = chip(d, cx, cy, "MIT", f_chip)
-
-    # --- before / after diff ---
-    dx = MARGIN
-    d.text((dx, 466), "- ", font=f_diff, fill=RED)
-    d.text((dx + 34, 466), "цифры из головы модели", font=f_diff, fill=RED)
-    d.text((dx, 510), "+ ", font=f_diff, fill=GREEN)
-    d.text((dx + 34, 510), "цифры из реального ответа API", font=f_diff, fill=GREEN)
-
-    # --- footer: clients, bottom-right ---
-    clients = "Claude Code · Cursor · Codex · Gemini CLI · ChatGPT"
-    fw = text_w(d, clients, f_foot)
-    d.text((W - MARGIN - fw, 578), clients, font=f_foot, fill=SUBTITLE)
-
-    out = os.path.join(os.path.dirname(__file__), "..", "assets", "social-preview.png")
-    out = os.path.abspath(out)
-    os.makedirs(os.path.dirname(out), exist_ok=True)
-    img.save(out)
-    print("wrote", out, img.size)
+def main() -> None:
+    metadata = PngInfo()
+    title = " ".join(HEADLINE)
+    metadata.add_itxt("Title", title)
+    metadata.add_itxt("Description", f"{title}. {' · '.join(MARKETS)}. {'. '.join(PROMPTS)}.")
+    path = ASSETS / "social-preview.png"
+    render().save(path, pnginfo=metadata, optimize=True)
+    docs = ROOT / "docs" / "assets" / path.name
+    docs.write_bytes(path.read_bytes())
+    print(f"{title} · {path} · {docs}")
 
 
 if __name__ == "__main__":

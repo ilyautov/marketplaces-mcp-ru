@@ -1,0 +1,199 @@
+.hero .secondary[href="#demo"] { display: inline-flex; gap: 8px; }
+.hero .secondary[href="#demo"] .icon { color: var(--accent); }
+#demo {
+  --surface: #211c28;
+  padding-block: clamp(46px, 4.6vw, 80px);
+  background: radial-gradient(ellipse at 80% 42%, #39223877, transparent 57%), var(--bg);
+}
+.demo-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.52fr);
+  align-items: start;
+  gap: clamp(32px, 4.4vw, 72px);
+}
+#demo h2 { transform: skew(-8deg); transform-origin: left bottom; width: fit-content; }
+.demo-intro { margin-block: 16px 26px; text-wrap: pretty; }
+.demo-tasks button {
+  width: 100%; display: flex; gap: 16px; align-items: center; text-align: left; position: relative;
+  font-weight: 700; line-height: 1.4; padding: 16px 40px 16px 2px;
+  border-top: 1px solid #504759; color: var(--body);
+}
+.demo-tasks button:last-child { border-bottom: 1px solid #504759; }
+.demo-tasks .icon { width: 24px; height: 24px; stroke-width: 1.8; }
+.demo-tasks button.current, .demo-tasks button:hover { color: var(--accent); }
+.demo-tasks button::after {
+  content: ""; position: absolute; right: 10px; width: 9px; height: 9px;
+  border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); opacity: .5;
+}
+.demo-tasks button.current::after, .demo-tasks button:hover::after { opacity: 1; }
+.demo-tasks[aria-disabled] button { cursor: progress; }
+.demo-stage { min-width: 0; font-variant-numeric: tabular-nums; }
+.demo-chat {
+  border: 1px solid #58485d; border-radius: 16px;
+  background: #18141f; box-shadow: 0 16px 44px #0c07124d;
+}
+.demo-speaker {
+  display: flex; gap: 16px; align-items: center; border-radius: 15px 15px 0 0;
+  padding: 12px 22px; border-bottom: 1px solid #49394e;
+  background: repeating-linear-gradient(112deg, transparent 0 10px, #ffffff05 10px 12px), #2a2231;
+}
+.demo-speaker h3 {
+  color: var(--accent); text-transform: uppercase; transform: skew(-9deg);
+  font: 780 33px/.95 var(--display);
+}
+#demo-presence { font-size: .83rem; color: var(--body); }
+.demo-portrait {
+  width: 60px; height: 60px; flex: none; border-radius: 50%;
+  background: url("assets/ai-couriers-wide.jpg") 91% 10% / 450% auto no-repeat;
+  box-shadow: 0 0 0 2px #16101e, 0 0 0 3px #ffbad695;
+}
+#demo-reset, .demo-foot, .demo-foot a { display: flex; align-items: center; gap: 8px; }
+#demo-reset { margin-left: auto; min-height: 44px; font-size: .85rem; color: var(--body); }
+#demo-reset:hover { color: var(--accent); }
+#demo-reset .icon, .demo-foot .icon { width: 17px; height: 17px; }
+
+/* Only the transcript scrolls. Prompts from previous turns stay readable, never actionable. */
+#demo-reply {
+  position: relative; overflow-y: auto; overflow-anchor: none;
+  height: clamp(350px, 44vh, 440px); padding: 20px;
+  scrollbar-width: thin; scrollbar-color: #715f79 transparent;
+  background: radial-gradient(ellipse at 20% 20%, #43244344, transparent 65%);
+}
+#demo-reply:focus-visible { outline-offset: -3px; }
+.demo-message {
+  width: fit-content; max-width: 90%; position: relative; overflow-wrap: anywhere;
+  line-height: 1.5; padding: 12px 17px; border-radius: 3px 17px 17px;
+  background: #302837; box-shadow: 0 2px 3px #100d1459;
+}
+.demo-message + .demo-message { margin-top: 15px; }
+.demo-message p { color: inherit; }
+.demo-message time { color: var(--muted); font-size: .74rem; }
+.demo-sender { font-weight: 700; color: #ffc1dc; font-size: .88rem; }
+.demo-message.incoming { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 18px; }
+.demo-message.incoming time { grid-area: 1 / 2; }
+.demo-message.incoming > p, .demo-result { grid-column: 1/-1; min-width: 0; }
+.demo-message.outgoing {
+  margin-left: auto; color: #17141a; background: var(--accent);
+  display: flex; flex-wrap: wrap; align-items: end; gap: 2px 12px;
+  font-weight: 700; padding: 11px 16px; border-radius: 17px 3px 17px 17px;
+}
+.demo-message.outgoing .demo-sender { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.demo-message.outgoing time { margin-left: auto; font-weight: 400; color: #3b4810; position: relative; padding-right: 23px; }
+.demo-message.outgoing time::before, .demo-message.outgoing.received time::after {
+  content: ""; position: absolute; right: 5px; bottom: 6px; width: 10px; height: 5px;
+  border: solid currentColor; border-width: 0 0 1.6px 1.6px; transform: rotate(-45deg);
+}
+.demo-message.outgoing.received time::after { right: 0; }
+.demo-message.typing { color: var(--body); font-size: .92rem; }
+.demo-message.typing span { display: inline-flex; gap: 4px; margin-left: 8px; }
+.demo-message.typing i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.demo-result { color: #ede9f0; }
+.demo-result b { color: var(--text); }
+.demo-result p + p, .demo-result table + p { margin-top: 7px; }
+.demo-chart { margin-block: 16px; }
+.demo-chart > div {
+  display: grid; grid-template-columns: 7.4em minmax(0, 1fr) 6em; align-items: center;
+  gap: 12px; color: var(--body); font-size: .91rem;
+}
+.demo-chart > div + div { margin-top: 8px; }
+.demo-chart b { text-align: right; font-size: 1rem; }
+.demo-bar { background: #514457; transform: skew(-10deg); }
+.demo-bar i { display: block; height: 13px; background: #efa6cd; transform-origin: left; }
+.demo-chart > div + div i { background: var(--accent); }
+.demo-result table { width: 100%; border-collapse: collapse; margin-top: 10px; text-align: right; font-size: .94em; }
+.demo-result th, .demo-result td { padding: 6px 0; }
+.demo-result th { font-weight: 400; }
+.demo-result th:first-child { text-align: left; }
+.demo-result tr { border-bottom: 1px solid #564c60; }
+.demo-result thead { color: #c7bdcd; font-size: .91em; }
+.demo-result td:last-child { font-weight: 700; color: var(--accent); }
+.demo-result blockquote { margin: 10px 0; padding-left: 12px; border-left: 3px solid #efa6cd; }
+.demo-result blockquote:first-child { margin-top: 0; }
+.demo-result blockquote b { display: block; color: #ffc1dc; }
+
+/* Quick replies are the only way to send a follow-up. */
+.demo-replies, .demo-options, .demo-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.demo-replies {
+  min-height: 72px; padding: 12px 18px; border-top: 1px solid #49394e;
+  background: var(--surface); border-radius: 0 0 15px 15px;
+  color: var(--body); font-size: .88rem;
+}
+.demo-replies:empty::before { content: "Выберите запрос"; color: var(--muted); }
+.demo-stage[aria-busy] .demo-replies:empty::before { content: "Горо готовит ответ…"; }
+.demo-replies button {
+  border: 1px solid #796984; font-weight: 700; padding: 8px 14px; min-height: 44px;
+  color: var(--text); line-height: 1.32; border-radius: 22px; background: #2b2432;
+}
+.demo-replies button:hover, .demo-replies button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.demo-options span { margin-right: 4px; }
+.demo-actions { margin-left: auto; }
+.demo-replies [data-action="confirmed"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.demo-replies [data-action="confirmed"]:hover { background: #ebff76; color: var(--bg); }
+.demo-foot { justify-content: space-between; flex-wrap: wrap; font-size: .86rem; margin-top: 10px; color: var(--muted); }
+.demo-foot a { color: var(--accent); min-height: 44px; text-decoration: none; font-weight: 700; }
+.demo-foot a:hover { text-decoration: underline; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .demo-message { animation: bubble-in .2s ease-out; }
+  .typing i { animation: thinking .75s ease-in-out infinite alternate; }
+  .typing i:nth-child(2) { animation-delay: .14s; }
+  .typing i:nth-child(3) { animation-delay: .28s; }
+  .demo-bar i { animation: grow-bar .42s ease-out; }
+  @keyframes bubble-in { from { opacity: .2; transform: translateY(7px); } }
+  @keyframes thinking { 0%, 40% { opacity: .4; } 100% { transform: translateY(-4px); } }
+  @keyframes grow-bar { from { transform: scaleX(0); } }
+}
+@media (max-width: 1199px) {
+  .demo-replies, .demo-options, .demo-actions { gap: 6px; }
+  .demo-replies { font-size: .84rem; padding-inline: 12px; }
+  .demo-replies button { padding-inline: 11px; }
+  .demo-message { font-size: .94rem; }
+  #demo-reply { padding: 14px; }
+}
+@media (min-width: 760px) and (max-width: 999px) {
+  .demo-layout { gap: 24px; }
+  .demo-tasks button { padding-right: 28px; font-size: .92rem; gap: 10px; }
+  .demo-tasks button::after { right: 5px; }
+}
+@media (max-width: 999px) {
+  .demo-speaker { padding: 10px 14px; gap: 12px; }
+  .demo-portrait { width: 46px; height: 46px; }
+  .demo-speaker h3 { font-size: 28px; }
+  #demo-presence { font-size: .77rem; }
+  #demo-reset { font-size: .8rem; gap: 5px; }
+  .demo-message { max-width: 96%; padding: 11px 13px; }
+  .demo-chart > div { font-size: .82rem; grid-template-columns: 7.2em minmax(0, 1fr) 5.6em; gap: 8px; }
+  .demo-chart b { font-size: .91rem; }
+  .demo-options, .demo-actions { flex: 1 1 100%; }
+  .demo-replies button { flex: auto; }
+  .demo-replies [data-action="expenses"], .demo-replies [data-action="ads"] { flex: 1 0 40%; }
+}
+@media (max-width: 759px) {
+  #demo { padding-block: 32px; }
+  .demo-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .demo-intro { margin-block: 12px 16px; font-size: .92rem; }
+  .demo-tasks:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .demo-tasks button, .demo-tasks button:last-child {
+    padding: 12px; gap: 8px; background: #201b27; border-radius: 7px; border: 1px solid #534b5c;
+    font-size: .9rem; line-height: 1.3;
+  }
+  .demo-tasks button.current { border-color: var(--accent); background: #dafa1510; }
+  .demo-tasks button::after { display: none; }
+  #demo-reply { height: clamp(318px, 45svh, 410px); }
+}
+@media (max-width: 540px) {
+  .hero .secondary[href="#demo"] { width: auto; padding: 4px 0; min-height: 40px; border: 0; background: transparent; }
+  .demo-tasks .icon { display: none; }
+  .demo-tasks button, .demo-tasks button:last-child { font-size: clamp(.84rem, 3.65vw, .94rem); padding: 10px; }
+  #demo-reply { padding: 11px; }
+  .demo-message { font-size: .9rem; }
+  .demo-foot { font-size: clamp(.74rem, 3.21vw, .9rem); gap: 0 6px; }
+}
+@media (max-width: 369px) {
+  .demo-speaker { padding-inline: 10px; gap: 9px; }
+  #demo-reset { font-size: .74rem; }
+  #demo-reset .icon, .demo-foot .icon { display: none; }
+  .demo-message { max-width: 100%; padding: 10px; }
+  .demo-result table { font-size: .87em; }
+  .demo-replies button { font-size: .79rem; padding-inline: 8px; }
+}

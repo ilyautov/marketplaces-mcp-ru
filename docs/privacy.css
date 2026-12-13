@@ -1,0 +1,23 @@
+.guide h1 { font-size: min(5.65vw, 84px); margin: .55em 0 .16em; }
+#never, #delete { background: #18151e; }
+#demo-privacy { background: repeating-linear-gradient(112deg, transparent 0 10px, #ffffff04 10px 12px), #211b29; }
+.policy-text > h3:not(:first-child) { border-top: 1px solid var(--line); padding-top: 24px; margin-top: 24px; }
+.policy-text p, #demo-privacy p + p { margin-top: 10px; }
+.steps details { margin-top: 12px; border-top: 1px solid var(--line); }
+.steps summary { padding-block: 14px; font-size: 1rem; }
+dl { margin: 18px 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 24px; }
+details dl { margin-top: 0; }
+dt { color: var(--muted); }
+dd { margin: 0; }
+.policy-source { padding-block: 30px; border-bottom: 1px solid var(--line); font-size: .92rem; }
+.policy-source p + p { color: var(--muted); margin-top: 12px; }
+@media (max-width: 999px) {
+  dl { display: block; }
+  dd + dt { margin-top: 12px; }
+  .guide .chapter h2 { font-size: clamp(33px, 4.7vw, 46px); }
+}
+@media (max-width: 759px) {
+  .guide h1 { font-size: min(10.6vw, 75px); }
+  .guide .chapter h2 { font-size: clamp(34px, 9.7vw, 52px); }
+  .toc a { font-size: clamp(.75rem, 3.45vw, .92rem); gap: 6px; }
+}

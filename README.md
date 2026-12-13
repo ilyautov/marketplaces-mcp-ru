@@ -4,7 +4,10 @@
 
 > 🇬🇧 [English version](README.en.md)
 
-Подключает ИИ-ассистента (Claude, Cursor, Codex, Cowork и др.) напрямую к вашим кабинетам Wildberries, Ozon, Яндекс Маркета и Авито. Вы спрашиваете обычными словами, агент берёт продажи, заказы, остатки, цены, финансы и отзывы прямо из API маркетплейса (WB Seller API, Ozon Seller API, Yandex Market Partner API, Avito API), а не выдумывает цифры.
+**marketplaces-mcp-ru** подключает ИИ-ассистента к вашим кабинетам продавца. В Claude, Cursor, Codex или Cowork можно спросить, сколько товаров продали за неделю и сколько вернули. Ассистент получит данные через WB Seller API, Ozon Seller API, Yandex Market Partner API и Avito API.
+
+- [Установить коннектор бесплатно](#установка) · [Документация по API](https://marketplaces-mcp-ru.aifrontier.tech/#api)
+- [Сверка продаж и возвратов на вашей выгрузке](https://aifrontier.tech/uslugi/ii-dlya-marketpleisov/) · Платная услуга AI Frontier
 
 [![PyPI](https://img.shields.io/pypi/v/marketplaces-mcp-ru?label=pypi&color=B5491F)](https://pypi.org/project/marketplaces-mcp-ru/)
 [![MCP Registry](https://img.shields.io/badge/MCP-Registry-2D7D4F)](https://registry.modelcontextprotocol.io/)
@@ -16,20 +19,17 @@
 [![Install in VS Code](https://img.shields.io/badge/VS_Code-%D0%BF%D0%BE%D1%81%D1%82%D0%B0%D0%B2%D0%B8%D1%82%D1%8C-0098FF?logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=marketplaces-ru&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22marketplaces-mcp-ru%22%5D%2C%22env%22%3A%7B%22WB_API_TOKEN%22%3A%22%24%7Binput%3Awb_api_token%7D%22%2C%22OZON_CLIENT_ID%22%3A%22%24%7Binput%3Aozon_client_id%7D%22%2C%22OZON_API_KEY%22%3A%22%24%7Binput%3Aozon_api_key%7D%22%2C%22YANDEX_MARKET_API_KEY%22%3A%22%24%7Binput%3Ayandex_api_key%7D%22%2C%22AVITO_CLIENT_ID%22%3A%22%24%7Binput%3Aavito_client_id%7D%22%2C%22AVITO_CLIENT_SECRET%22%3A%22%24%7Binput%3Aavito_client_secret%7D%22%7D%7D&inputs=%5B%7B%22id%22%3A%22wb_api_token%22%2C%22type%22%3A%22promptString%22%2C%22description%22%3A%22Wildberries%20API%20token%20%28leave%20empty%20if%20you%20don%27t%20sell%20on%20WB%29%22%2C%22password%22%3Atrue%7D%2C%7B%22id%22%3A%22ozon_client_id%22%2C%22type%22%3A%22promptString%22%2C%22description%22%3A%22Ozon%20Client-Id%20%28leave%20empty%20if%20you%20don%27t%20sell%20on%20Ozon%29%22%7D%2C%7B%22id%22%3A%22ozon_api_key%22%2C%22type%22%3A%22promptString%22%2C%22description%22%3A%22Ozon%20Api-Key%22%2C%22password%22%3Atrue%7D%2C%7B%22id%22%3A%22yandex_api_key%22%2C%22type%22%3A%22promptString%22%2C%22description%22%3A%22Yandex%20Market%20Api-Key%20%28leave%20empty%20if%20you%20don%27t%20sell%20there%29%22%2C%22password%22%3Atrue%7D%2C%7B%22id%22%3A%22avito_client_id%22%2C%22type%22%3A%22promptString%22%2C%22description%22%3A%22Avito%20client_id%20%28leave%20empty%20if%20you%20don%27t%20sell%20on%20Avito%29%22%7D%2C%7B%22id%22%3A%22avito_client_secret%22%2C%22type%22%3A%22promptString%22%2C%22description%22%3A%22Avito%20client_secret%22%2C%22password%22%3Atrue%7D%5D)
 [![Install in Cursor](https://img.shields.io/badge/Cursor-%D0%BF%D0%BE%D1%81%D1%82%D0%B0%D0%B2%D0%B8%D1%82%D1%8C-000000?logo=cursor&logoColor=white)](https://cursor.com/en/install-mcp?name=marketplaces-ru&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJtYXJrZXRwbGFjZXMtbWNwLXJ1Il0sImVudiI6eyJXQl9BUElfVE9LRU4iOiIiLCJPWk9OX0NMSUVOVF9JRCI6IiIsIk9aT05fQVBJX0tFWSI6IiIsIllBTkRFWF9NQVJLRVRfQVBJX0tFWSI6IiIsIkFWSVRPX0NMSUVOVF9JRCI6IiIsIkFWSVRPX0NMSUVOVF9TRUNSRVQiOiIifX0=)
 
-<p align="center">
-  <a href="https://marketplaces-mcp-ru.aifrontier.tech/">
-    <img src="assets/social-preview.png" alt="marketplaces-mcp-ru: кабинеты Wildberries, Ozon, Яндекс Маркета и Авито в ИИ-ассистенте. 1072 методов через Seller API, гейт безопасности перед записью" width="760">
-  </a>
-</p>
-
-**Быстрый старт**, без установки в систему:
+**Быстрый старт через `uvx`**
 
 ```bash
 uvx marketplaces-mcp-ru
 ```
 
-<!-- social preview: assets/social-preview.png → Settings → Social preview.
-     Сайт: marketplaces-mcp-ru.aifrontier.tech (GitHub Pages из docs/). -->
+<p align="center">
+  <a href="https://marketplaces-mcp-ru.aifrontier.tech/#scenarios">
+    <img src="assets/social-preview.png" width="848" alt="Управляйте маркетплейсами через ИИ. Wildberries · Ozon · Яндекс Маркет · Авито. Сравни продажи. Обнови цены и остатки. Ответь на отзывы.">
+  </a>
+</p>
 
 ## Зачем
 
@@ -64,7 +64,7 @@ uvx marketplaces-mcp-ru
 
 ## Установка
 
-Подробный гайд под любую аудиторию лежит в [QUICKSTART.md](QUICKSTART.md). Несколько способов, результат один.
+Коннектор можно бесплатно использовать в бизнесе и дорабатывать по [лицензии MIT](LICENSE). Подписка на AI Frontier не нужна. Выберите способ установки ниже или откройте [пошаговую инструкцию](QUICKSTART.md).
 
 1. **Claude Desktop в один клик (`.mcpb`).** Возьмите `marketplaces-mcp-ru-v<версия>.mcpb` из [GitHub Releases](https://github.com/ilyautov/marketplaces-mcp-ru/releases) и дважды кликните — Claude Desktop сам поставит расширение и спросит ключи в окне настроек. Без терминала и без Gatekeeper. Один бандл поднимает WB + Ozon + Ozon Performance + Яндекс Маркет + Авито сразу.
 2. **Попросить своего ИИ (без терминала).** Откройте Claude или Cowork и скажите: «установи marketplaces-mcp-ru». Агент проведёт по встроенному скиллу `marketplace-mcp-install/`. В песочнице Cowork финальный клик остаётся за вами; в Claude Code установка проходит полностью сама.
@@ -79,7 +79,7 @@ uvx marketplaces-mcp-ru
 
 | маркетплейс | пакет | методов |
 |---|---|---:|
-| Ozon Seller | [`ozon-mcp-ru`](https://github.com/ilyautov/ozon-mcp-ru) | 441 |
+| Ozon Seller | [`ozon-mcp-ru`](https://github.com/ilyautov/ozon-mcp-ru) | 491 |
 | Wildberries | [`wildberries-mcp-ru`](https://github.com/ilyautov/wildberries-mcp-ru) | 307 |
 | Яндекс Маркет | [`yandex-market-mcp-ru`](https://github.com/ilyautov/yandex-market-mcp-ru) | 165 |
 | Авито | [`avito-mcp-ru`](https://github.com/ilyautov/avito-mcp-ru) | 64 |
@@ -97,6 +97,18 @@ npx -y marketplaces-mcp-ru doctor --live  # то же через npm, без Pyt
 ```
 
 Код возврата 0 означает, что все настроенные кабинеты ответили. Секреты в вывод не попадают.
+
+## Сверка продаж и возвратов
+
+За неделю вы продали 12 рюкзаков, покупатели вернули 2. В отчёте площадки уже указаны 10 продаж с учётом возвратов. Если вычесть возвраты ещё раз, в сводке останется 8.
+
+**Проверить самостоятельно.** Подставьте свой артикул и попросите ассистента сверить данные.
+
+> Покажи продажи и возвраты по артикулу R-12 за прошлую неделю. Из каких строк отчёта сложился итог? Если неясно, учтены ли уже возвраты, покажи, что нужно проверить вручную.
+
+**Заказать проверку в AI Frontier.** На платном предпилоте мы проверим, как ИИ сверяет продажи и возвраты по артикулам на вашей выгрузке. Покажем результат, отметим строки, которые требуют ручной проверки, и объясним, стоит ли запускать пилот.
+
+[Условия и стоимость предпилота](https://aifrontier.tech/uslugi/ii-dlya-marketpleisov/#nachalo). Для первого разговора достаточно описать расхождение. Не публикуйте ключи API и выгрузки из кабинета в GitHub Issues.
 
 ## Безопасность
 
@@ -148,7 +160,7 @@ npx -y marketplaces-mcp-ru doctor --live  # то же через npm, без Pyt
 | Каталог | Файл | Методов | Секций |
 |---|---|---:|---|
 | Wildberries | `wb_mcp/endpoints.yaml` | 307 | 70 |
-| Ozon Seller | `ozon_mcp/endpoints.yaml` | 441 | 67 |
+| Ozon Seller | `ozon_mcp/endpoints.yaml` | 491 | 66 |
 | Ozon Performance (реклама) | `ozon_mcp/perf_endpoints.yaml` | 45 | 6 |
 | Яндекс Маркет (Partner API) | `yandex_mcp/endpoints.yaml` | 165 | 29 |
 | Авито (API для бизнеса) | `avito_mcp/endpoints.yaml` | 64 | 8 |
@@ -253,7 +265,7 @@ docker run --rm marketplaces-mcp-ru doctor
 
 **Чем это лучше парсеров и браузерных ботов?** Это прямой Seller API по токену, а не разбор веб-страниц: нет капчи, нет блокировок, данные приходят структурированными. Плюс защита от случайного изменения цены или остатка.
 
-**Это бесплатно?** Да, открытый код под лицензией MIT. Берите, форкайте, дорабатывайте.
+**Что можно использовать бесплатно?** Сам коннектор. Условия доступа к ИИ-ассистенту и API определяют их поставщики. [Сверку на вашей выгрузке](#сверка-продаж-и-возвратов) можно заказать у AI Frontier отдельно.
 
 **Работает ли с Яндекс Маркетом и Авито?** Да, с версии 0.5.0. Яндекс Маркет подключается по Api-Key из кабинета партнёра (Partner API: заказы, товары, остатки, цены, отчёты, чаты, индекс качества). Авито — по паре client_id / client_secret из раздела «Интеграции» (заказы Авито Доставки, остатки и цены объявлений, статистика, отзывы, мессенджер, продвижение). Сервера `yandex-mcp` и `avito-mcp` работают и отдельно, и в составе объединённого.
 
@@ -284,7 +296,7 @@ MIT.
 
 ## Кто это сделал
 
-[Илья Утов](https://github.com/ilyautov), лаборатория [AI Frontier](https://aifrontier.tech). Как эти инструменты устроены внутри, пишу в [Telegram](https://t.me/gorilla_under_hood) и [LinkedIn](https://www.linkedin.com/in/ilyautov).
+Меня зовут [Илья Утов](https://github.com/ilyautov). Я основал лабораторию [AI Frontier](https://aifrontier.tech/) в Нижнем Новгороде. Мы внедряем ИИ в бизнес, обучаем команды и публикуем код своих инструментов. О том, как они устроены, пишу в [Telegram](https://t.me/gorilla_under_hood) и [LinkedIn](https://www.linkedin.com/in/ilyautov).
 
 **Рядом стоят:**
 
