@@ -809,4 +809,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    # Keep Cyrillic diagnostics readable when Windows redirects the CLI output.
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     raise SystemExit(main())

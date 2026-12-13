@@ -146,7 +146,10 @@ def test_api_table_totals_match_the_catalogs(page, catalogs):
         assert list(map(int, totals)) == expected
 
 
-def test_api_guides_match_generator():
+@pytest.mark.parametrize("encoding", ["utf-8", "cp1252"])
+def test_api_guides_match_generator(monkeypatch, encoding):
+    # Windows CI redirects stdout with a code page that cannot represent Cyrillic.
+    monkeypatch.setenv("PYTHONIOENCODING", encoding)
     subprocess.run([sys.executable, "scripts/build_marketplace_pages.py", "--check"],
                    check=True, cwd=ROOT)
 
