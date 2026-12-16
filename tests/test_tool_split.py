@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from unittest.mock import AsyncMock
 
 from mcp.server.fastmcp import FastMCP
 
@@ -124,6 +125,24 @@ def test_delete_tool_needs_both_confirmations():
 def test_raw_read_tool_refuses_an_unsafe_verb():
     out = _call(_server(), "ozon_get_raw", {"path": "/v1/x", "method": "DELETE"})
     assert out["details"]["use_tool"] == "ozon_delete_raw"
+
+
+def test_raw_read_accepts_options(monkeypatch):
+    request = AsyncMock(return_value={"ok": True, "status": 204, "data": None})
+    monkeypatch.setattr(MarketplaceClient, "request", request)
+    out = _call(_server(), "ozon_get_raw", {"path": "/v1/x", "method": "OPTIONS"})
+    assert out["ok"] and out["status"] == 204
+    request.assert_awaited_once_with("OPTIONS", "api-seller.ozon.ru", "/v1/x",
+                                     query=None, json_body=None)
+
+
+def test_raw_write_rejects_unknown_method_before_request(monkeypatch):
+    request = AsyncMock()
+    monkeypatch.setattr(MarketplaceClient, "request", request)
+    out = _call(_server(), "ozon_write_raw",
+                {"path": "/v1/x", "method": "UNKNOWN", "confirm_write": True})
+    assert out["error_type"] == "invalid_params"
+    request.assert_not_called()
 
 
 def test_raw_write_tool_refuses_delete():

@@ -82,6 +82,17 @@ def _creds(monkeypatch):
     monkeypatch.setenv("OZON_PERF_CLIENT_SECRET", "secret-xyz")
 
 
+@pytest.mark.parametrize("status", [200, 401])
+def test_token_diagnostics_omit_response_body(monkeypatch, status):
+    _creds(monkeypatch)
+    recorder = _Recorder()
+    recorder.handler = lambda request: httpx.Response(status, json={"note": "private-marker"})
+    _patch_async_client(monkeypatch, recorder)
+    result = asyncio.run(MarketplaceClient(_make_config()).request("GET", API_HOST, API_PATH))
+    assert not result["ok"]
+    assert "private-marker" not in str(result)
+
+
 def test_token_fetched_once_and_cached(monkeypatch):
     _creds(monkeypatch)
     rec = _Recorder()

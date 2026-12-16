@@ -363,6 +363,9 @@ def register_generic_tools(
                        confirm_write=True,
                        i_understand_this_modifies_data=True) -> str:
         verb = (method or "").upper()
+        if verb not in {"GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE"}:
+            return _j(make_error("invalid_params", "Unsupported HTTP method.",
+                                 endpoint=path, retryable=False))
         actual = infer_safety(verb, None)
         if actual != allowed:
             right = {"read": f"{svc}_get_raw", "write": f"{svc}_write_raw",

@@ -64,7 +64,10 @@ class EndpointSpec:
                 raise KeyError(name)
             # Percent-encode: an agent-supplied value must not inject extra path
             # segments (../), a query (?) or a fragment (#) into the URL.
-            out = out.replace("{" + name + "}", quote(str(values[name]), safe=""))
+            value = str(values[name])
+            if value in ("", ".", ".."):
+                raise ValueError(f"Invalid path segment for {name!r}")
+            out = out.replace("{" + name + "}", quote(value, safe=""))
         return out
 
     def to_summary_dict(self) -> dict:

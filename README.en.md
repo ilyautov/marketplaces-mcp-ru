@@ -52,7 +52,7 @@ You can use the connector in your business and modify it for free under the [MIT
 3. **Terminal.** `git clone https://github.com/ilyautov/marketplaces-mcp-ru`, then `python3 install.py --client <your-client>` (`claude-desktop`, `claude-code`, `codex` or `opencode`).
 4. **npm / PyPI.** `npx -y marketplaces-mcp-ru` — the install line every MCP client documents; no Python setup, the npm launcher fetches `uv` and the pinned PyPI version itself. `uvx marketplaces-mcp-ru` runs the combined WB + Ozon + Ozon Performance + Yandex Market + Avito server straight from PyPI; `wb-mcp` / `ozon-mcp` / `ozon-perf-mcp` / `yandex-mcp` / `avito-mcp` run a single service. Keys via env vars or `*_add_cabinet` from chat.
 5. **VS Code / Cursor, one click.** The install badges at the top open the editor and add `uvx marketplaces-mcp-ru` to its MCP config; VS Code prompts for the keys, Cursor opens the JSON for you to fill in.
-6. **Docker.** `docker run -i --rm -e WB_API_TOKEN=… -e OZON_CLIENT_ID=… -e OZON_API_KEY=… ghcr.io/ilyautov/marketplaces-mcp-ru` — the same combined server over stdio, no Python on the host. This image is what the [MCP Registry](https://registry.modelcontextprotocol.io/) lists as the OCI package. For remote use add `-e MCP_TRANSPORT=http -e MCP_HTTP_HOST=0.0.0.0 -p 8000:8000` and the server listens on `http://…:8000/mcp` (Streamable HTTP). HTTP mode has no auth of its own — keep it behind a proxy or firewall.
+6. **Docker.** `docker run -i --rm -e WB_API_TOKEN=… -e OZON_CLIENT_ID=… -e OZON_API_KEY=… ghcr.io/ilyautov/marketplaces-mcp-ru` — the same combined server over stdio, no Python on the host. This image is what the [MCP Registry](https://registry.modelcontextprotocol.io/) lists as the OCI package. For HTTP on the local machine add `-e MCP_TRANSPORT=http -e MCP_HTTP_HOST=0.0.0.0 -e MCP_HTTP_ALLOWED_HOSTS=localhost:8000,127.0.0.1:8000 -p 127.0.0.1:8000:8000` and the server listens on `http://localhost:8000/mcp` (Streamable HTTP). HTTP mode has no auth of its own — keep it behind a proxy or firewall.
 
 You need Python 3.10+. Dependencies install themselves into a local `.venv` on first run, so there's no `pip install` or manual JSON editing — all you provide are the keys. Several stores can be connected and switched from chat (`*_add_cabinet` / `*_use_cabinet`).
 
@@ -81,6 +81,19 @@ An account key moves prices, stock and money, so every method is tagged by risk 
 - `destructive` — requires `confirm_write=true` and `i_understand_this_modifies_data=true`.
 
 The check runs locally; nothing leaves without confirmation. A CI test (`test_safety_catalog.py`) guarantees a mutating method can't be tagged `read` — the build fails if a PUT/PATCH/DELETE lands in the catalog as `read`. See [SECURITY.md](SECURITY.md). To report a vulnerability, email **ilyautov@gmail.com** (subject `SECURITY: marketplaces-mcp-ru`) rather than opening a public issue.
+
+### Upgrading behind a reverse proxy
+
+The default transport is stdio. Set `MCP_TRANSPORT=http` for Streamable HTTP at `127.0.0.1:8000/mcp`. Use `MCP_HTTP_HOST` and `MCP_HTTP_PORT` to change the bind address and port.
+
+Non-loopback listeners, including `0.0.0.0` inside Docker, now require `MCP_HTTP_ALLOWED_HOSTS`. Before restarting, list the `Host` values the proxy forwards, including the port when present. If a browser sends an `Origin` header, list each trusted origin with its scheme and without a path. Separate entries in either list with commas.
+
+```dotenv
+MCP_HTTP_ALLOWED_HOSTS=mcp.example.com
+MCP_HTTP_ALLOWED_ORIGINS=https://app.example.com
+```
+
+With an explicit host list and no allowed origins, only requests without an `Origin` header pass the origin check. Loopback listeners retain the SDK defaults when both lists are unset. HTTP has no built-in authentication. Restrict direct access to the port and authenticate clients at the proxy.
 
 ## How it works
 
@@ -167,7 +180,7 @@ Check against the marketplaces' live docs:
 - **Ozon drifts across versions** (list v3, attributes v4, prices v5). On a 404, check the version; `ingest_ozon.py` realigns paths.
 - **Ozon Performance** is a catalog artifact plus an OAuth wrapper from the docs; the token-endpoint contract isn't verified live yet (needs ad credentials).
 - **Yandex Market and Avito (new in 0.5.0)** — catalogs come from the official OpenAPI documents and the typed tools follow the spec, but there has been no live run against real accounts yet. Field-name mistakes are possible; `describe_method` and the raw tools let you fix a request on the spot.
-- **An account shadows env vars.** The active account in `cabinets.json` takes priority over environment variables. An unexplained 401 or "Client-Id should be positive integer" — check that file first.
+- **Active cabinet.** Environment variables are used only when no cabinet is selected. If the active cabinet is incomplete, `doctor` shows its name and the missing fields. Fill them in or switch cabinets.
 
 ## License
 

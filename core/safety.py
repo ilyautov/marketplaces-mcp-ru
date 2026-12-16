@@ -21,6 +21,7 @@ SAFETY_LEVELS = ("read", "write", "destructive")
 _VERB_DEFAULT = {
     "GET": "read",
     "HEAD": "read",
+    "OPTIONS": "read",
     "POST": "write",   # most marketplace POSTs are reads-with-body OR writes; catalog overrides
     "PUT": "write",
     "PATCH": "write",

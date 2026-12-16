@@ -73,7 +73,7 @@ uvx marketplaces-mcp-ru
 5. **Через терминал.** `git clone https://github.com/ilyautov/marketplaces-mcp-ru`, затем `python3 install.py --client <ваш-клиент>`.
 6. **Для разработчиков (`npx` / `uvx`).** `npx -y marketplaces-mcp-ru` — та же строка, что в конфигах всех MCP-клиентов; Python ставить не нужно, запускалка с npm сама подтянет `uv` и нужную версию с PyPI. `uvx marketplaces-mcp-ru` запускает объединённый сервер прямо из PyPI; отдельные серверы — консольными командами `wb-mcp` / `ozon-mcp` / `ozon-perf-mcp` / `yandex-mcp` / `avito-mcp`. Ключи — через переменные окружения или те же `*_add_cabinet` из чата.
 7. **VS Code / Cursor в один клик.** Кнопки «поставить» над этим текстом открывают редактор и прописывают `uvx marketplaces-mcp-ru` в его конфиг MCP; VS Code сразу спросит ключи, в Cursor их вписывают в открывшийся JSON.
-8. **Docker.** `docker run -i --rm -e WB_API_TOKEN=… -e OZON_CLIENT_ID=… -e OZON_API_KEY=… ghcr.io/ilyautov/marketplaces-mcp-ru` — тот же объединённый сервер по stdio, без Python на машине. Этот образ и указан в [MCP Registry](https://registry.modelcontextprotocol.io/) как OCI-пакет. Для удалённого доступа добавьте `-e MCP_TRANSPORT=http -e MCP_HTTP_HOST=0.0.0.0 -p 8000:8000`: сервер поднимется на `http://…:8000/mcp` (Streamable HTTP). Своей авторизации у HTTP-режима нет, закрывайте его прокси или файрволом.
+8. **Docker.** `docker run -i --rm -e WB_API_TOKEN=… -e OZON_CLIENT_ID=… -e OZON_API_KEY=… ghcr.io/ilyautov/marketplaces-mcp-ru` — тот же объединённый сервер по stdio, без Python на машине. Этот образ и указан в [MCP Registry](https://registry.modelcontextprotocol.io/) как OCI-пакет. Для HTTP на этой машине добавьте `-e MCP_TRANSPORT=http -e MCP_HTTP_HOST=0.0.0.0 -e MCP_HTTP_ALLOWED_HOSTS=localhost:8000,127.0.0.1:8000 -p 127.0.0.1:8000:8000`: сервер поднимется на `http://localhost:8000/mcp` (Streamable HTTP). Своей авторизации у HTTP-режима нет, закрывайте его прокси или файрволом.
 
 **Только один маркетплейс.** Если четыре площадки сразу не нужны, рядом лежат отдельные пакеты: тот же сервер и тот же каталог, но один маркетплейс и имя, которым его ищут. Код общий, он приходит зависимостью отсюда.
 
@@ -243,7 +243,16 @@ docker build -t marketplaces-mcp-ru .
 docker run --rm marketplaces-mcp-ru doctor
 ```
 
-**Транспорт.** По умолчанию stdio, как ждут Claude Desktop, Cursor, Codex и Claude Code. `MCP_TRANSPORT=http` переключает любой из серверов (и объединённый) на Streamable HTTP: `MCP_HTTP_HOST` (по умолчанию `127.0.0.1`), `MCP_HTTP_PORT` (`8000`), `MCP_HTTP_ALLOWED_HOSTS` — список допустимых заголовков `Host` через запятую, защита от DNS-rebinding при публикации наружу. Аутентификации у HTTP-режима нет: кто дотянулся до порта, тот работает с вашими ключами. Держите его на localhost или за прокси.
+**Транспорт.** По умолчанию все серверы используют stdio. Для Streamable HTTP задайте `MCP_TRANSPORT=http`. По умолчанию сервер слушает `127.0.0.1:8000` на пути `/mcp`. Адрес и порт меняют `MCP_HTTP_HOST` и `MCP_HTTP_PORT`.
+
+**Обновление за обратным прокси.** При запуске вне loopback, в том числе на `0.0.0.0` внутри Docker, сервер теперь требует `MCP_HTTP_ALLOWED_HOSTS`. До перезапуска укажите значения заголовка `Host`, которые прокси передаёт серверу, включая порт, если он есть. Если браузерный клиент отправляет `Origin`, перечислите доверенные адреса со схемой и без пути. В обоих списках разделяйте значения запятыми.
+
+```dotenv
+MCP_HTTP_ALLOWED_HOSTS=mcp.example.com
+MCP_HTTP_ALLOWED_ORIGINS=https://app.example.com
+```
+
+При явном списке `Host` пустой список `Origin` допускает только запросы без этого заголовка. Для локального запуска без обеих настроек действуют правила SDK. У HTTP-сервера нет собственной аутентификации. Ограничьте прямой доступ к порту и настройте проверку клиентов на прокси.
 
 **Как устроен и растёт каталог.** `endpoints.yaml` собирается schema-driven из официальных OpenAPI-спеков: `ingest_specs.py` (WB) и `ingest_ozon.py` (Ozon) тянут пути, `derive_pagination.py` и `fix_items_path_from_examples.py` настраивают пагинацию и `items_path`, `sync_swagger.py` подтягивает свежие спеки. Запись каждого метода описывает `operation_id`, метод, хост, путь, scope, уровень риска и пагинацию. Импорт идемпотентный и аддитивный: курированные уровни риска и описания не перетираются. `validate_items_path.py` это live-валидатор (гонять локально на своих ключах), `package_release.py` собирает чистый версионный zip, `smoke_mcp.py` это дымовой тест.
 
@@ -280,7 +289,7 @@ docker run --rm marketplaces-mcp-ru doctor
 - **Ozon дрейфует по версиям** (list v3, attributes v4, prices v5). При 404 проверьте версию; `ingest_ozon.py` пере-выравнивает пути.
 - **Ozon Performance**: пока каталог-артефакт плюс OAuth-обвязка по докам. Контракт токен-эндпоинта вживую не выверен, нужны рекламные креды.
 - **Яндекс Маркет и Авито (новое в 0.5.0)**: каталоги собраны из официальных OpenAPI-документов, типизированные инструменты написаны по спецификации, но живой прогон на реальных кабинетах ещё не делался. Ошибки в именах полей возможны, `describe_method` и raw-инструменты помогут поправить запрос на месте.
-- **Кабинет затеняет переменные окружения.** Активный кабинет в `cabinets.json` имеет приоритет над env. Необъяснимый 401 или «Client-Id should be positive integer»: первым делом проверьте этот файл.
+- **Активный кабинет.** Сервер читает переменные окружения, только когда кабинет не выбран. Если в выбранном кабинете не хватает полей, `doctor` покажет его имя и список полей. Заполните их или переключитесь на другой кабинет.
 
 ## Чем это не является
 

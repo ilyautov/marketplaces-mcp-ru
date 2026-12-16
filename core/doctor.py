@@ -121,6 +121,9 @@ def exit_code(reports: Sequence[ServiceReport], live: bool) -> int:
 def _creds_cell(r: ServiceReport) -> str:
     if r.error:
         return "ERROR (see below)"
+    if r.active_cabinet:
+        label = f'cabinet "{r.active_cabinet}"'
+        return label if r.ready else label + " — missing " + ", ".join(r.missing)
     if r.ready:
         if r.source == "env":
             return "env"
@@ -148,14 +151,18 @@ def format_table(reports: Sequence[ServiceReport], live: bool) -> str:
     for r in reports:
         if r.error:
             lines.append(f"! {r.title}: {r.error}")
-    if not any(r.ready for r in reports):
+    incomplete = any(r.active_cabinet and not r.ready for r in reports)
+    ready = any(r.ready for r in reports)
+    if incomplete:
+        lines.append("Complete the missing fields in the active cabinet or switch cabinets.")
+    elif not ready:
         lines.append("No credentials found for any marketplace. Run install.py, "
                      "or say «добавь кабинет» in chat (*_add_cabinet). "
                      "Nothing is broken — the servers just have nowhere to log in.")
-    elif live and any(r.live == "fail" for r in reports):
+    if live and any(r.live == "fail" for r in reports):
         lines.append("A live probe failed: the key is present but the marketplace "
                      "rejected it (revoked, wrong scopes, or a network issue).")
-    else:
+    elif ready and not incomplete and not any(r.error for r in reports):
         lines.append("OK." if not live else "OK — configured marketplaces answered.")
     return "\n".join(lines)
 
