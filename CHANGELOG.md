@@ -3,7 +3,7 @@
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [SemVer](https://semver.org/lang/ru/).
 
-## [Unreleased]
+## [0.9.0] — 2026-12-16
 
 - Для HTTP вне loopback теперь обязателен `MCP_HTTP_ALLOWED_HOSTS`. Если клиент передаёт
   `Origin`, укажите также `MCP_HTTP_ALLOWED_ORIGINS`. Пример для прокси есть в README.

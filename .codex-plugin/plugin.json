@@ -1,6 +1,6 @@
 {
   "name": "marketplaces-mcp-ru",
-  "version": "0.3.1",
+  "version": "0.9.0",
   "description": "MCP-серверы для кабинетов Wildberries, Ozon, Яндекс Маркета и Авито: 1072 методов Seller API, safety-гейт на запись, авто-пагинация, мультикабинет, поиск по-русски. | MCP servers for Wildberries, Ozon, Yandex Market and Avito seller accounts: 1072 schema-driven methods, write safety gate.",
   "author": {
     "name": "Ilya Utov",
