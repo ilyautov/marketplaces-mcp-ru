@@ -258,7 +258,8 @@ def merge_into_config(cfg_path: Path, cfg_key: str, entries: dict) -> None:
     if cfg_path.exists():
         original = cfg_path.read_bytes()
         try:
-            config = json.loads(original.decode("utf-8"))
+            # Let the JSON decoder detect UTF-8/16/32 and byte order marks.
+            config = json.loads(original)
             backup_prefix = ".bak-"
         except (UnicodeDecodeError, json.JSONDecodeError):
             config = {}

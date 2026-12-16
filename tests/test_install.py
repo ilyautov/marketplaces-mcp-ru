@@ -122,6 +122,19 @@ def test_merge_backs_up_corrupt_config_visibly(tmp_path, capsys):
     assert "corrupt" in capsys.readouterr().out.lower()
 
 
+@pytest.mark.parametrize("encoding", ["utf-8-sig", "utf-16", "utf-32"])
+def test_merge_preserves_existing_entries_and_backup_bytes(tmp_path, encoding):
+    cfg = tmp_path / "client.json"
+    other = {"command": "local"}
+    original = json.dumps({"mcpServers": {"existing": other}}).encode(encoding)
+    cfg.write_bytes(original)
+    install.merge_into_config(cfg, "mcpServers", {"ozon": {"command": "py"}})
+    merged = json.loads(cfg.read_text(encoding="utf-8"))
+    assert merged["mcpServers"] == {"existing": other, "ozon": {"command": "py"}}
+    (backup,) = tmp_path.glob("client.json.bak-*")
+    assert backup.read_bytes() == original
+
+
 @pytest.mark.skipif(os.name == "nt", reason="POSIX permissions")
 def test_merge_keeps_config_and_backup_private(tmp_path):
     cfg = tmp_path / "client.json"

@@ -18,7 +18,8 @@ from core import doctor  # noqa: E402
 from core.credentials import CredentialStore  # noqa: E402
 
 _CRED_VARS = ("WB_API_TOKEN", "OZON_CLIENT_ID", "OZON_API_KEY",
-              "OZON_PERF_CLIENT_ID", "OZON_PERF_CLIENT_SECRET")
+              "OZON_PERF_CLIENT_ID", "OZON_PERF_CLIENT_SECRET",
+              "YANDEX_MARKET_API_KEY", "AVITO_CLIENT_ID", "AVITO_CLIENT_SECRET")
 
 
 def _run(tmp_path, extra_env=None, *args):
