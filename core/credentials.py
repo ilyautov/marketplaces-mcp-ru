@@ -179,12 +179,11 @@ class CredentialStore:
         return bool(self._mutate(apply))
 
     # --- resolution ----------------------------------------------------------
-    def resolve(self, service: str, fields: list[str],
-                env_map: dict[str, str]) -> tuple[dict, str]:
-        """Return (creds, source). Active cabinet wins; else env; else empty.
+    def resolve_with_cabinet(self, service: str, fields: list[str],
+                             env_map: dict[str, str]) -> tuple[dict, Optional[str]]:
+        """Return credentials and the active name from one snapshot.
 
-        creds always has every requested field (possibly empty string).
-        source is the cabinet name, "env", or "none".
+        Only None means no cabinet. A shop can itself be called "env" or "none".
         """
         svc = self._load().get(service, {})
         active = svc.get("active")
@@ -192,8 +191,13 @@ class CredentialStore:
         if active:
             stored = cabs.get(active) or {}
             return {f: stored.get(f, "") for f in fields}, active
-        env_creds = {f: os.environ.get(env_map.get(f, ""), "") for f in fields}
-        return env_creds, "env" if any(env_creds.values()) else "none"
+        return {f: os.environ.get(env_map.get(f, ""), "") for f in fields}, None
+
+    def resolve(self, service: str, fields: list[str],
+                env_map: dict[str, str]) -> tuple[dict, str]:
+        """Return credentials and a display source (cabinet name, "env" or "none")."""
+        creds, active = self.resolve_with_cabinet(service, fields, env_map)
+        return creds, active or ("env" if any(creds.values()) else "none")
 
     def missing(self, service: str, fields: list[str],
                 env_map: dict[str, str]) -> list[str]:

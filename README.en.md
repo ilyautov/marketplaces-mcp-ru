@@ -82,6 +82,19 @@ An account key moves prices, stock and money, so every method is tagged by risk 
 
 The check runs locally; nothing leaves without confirmation. A CI test (`test_safety_catalog.py`) guarantees a mutating method can't be tagged `read` — the build fails if a PUT/PATCH/DELETE lands in the catalog as `read`. See [SECURITY.md](SECURITY.md). To report a vulnerability, email **ilyautov@gmail.com** (subject `SECURITY: marketplaces-mcp-ru`) rather than opening a public issue.
 
+### Upgrading behind a reverse proxy
+
+The default transport is stdio. Set `MCP_TRANSPORT=http` for Streamable HTTP at `127.0.0.1:8000/mcp`. Use `MCP_HTTP_HOST` and `MCP_HTTP_PORT` to change the bind address and port.
+
+Non-loopback listeners, including `0.0.0.0` inside Docker, now require `MCP_HTTP_ALLOWED_HOSTS`. Before restarting, list the `Host` values the proxy forwards, including the port when present. If a browser sends an `Origin` header, list each trusted origin with its scheme and without a path. Separate entries in either list with commas.
+
+```dotenv
+MCP_HTTP_ALLOWED_HOSTS=mcp.example.com
+MCP_HTTP_ALLOWED_ORIGINS=https://app.example.com
+```
+
+With an explicit host list and no allowed origins, only requests without an `Origin` header pass the origin check. Loopback listeners retain the SDK defaults when both lists are unset. HTTP has no built-in authentication. Restrict direct access to the port and authenticate clients at the proxy.
+
 ## How it works
 
 Under the hood are five MCP servers (Wildberries, Ozon Seller, Ozon Performance, Yandex Market, Avito) on a shared core. Instead of "one tool per endpoint" (that's 300+ tools the agent drowns in), there are generic meta-tools over a catalog of methods — full API coverage with a small surface.
@@ -167,7 +180,7 @@ Check against the marketplaces' live docs:
 - **Ozon drifts across versions** (list v3, attributes v4, prices v5). On a 404, check the version; `ingest_ozon.py` realigns paths.
 - **Ozon Performance** is a catalog artifact plus an OAuth wrapper from the docs; the token-endpoint contract isn't verified live yet (needs ad credentials).
 - **Yandex Market and Avito (new in 0.5.0)** — catalogs come from the official OpenAPI documents and the typed tools follow the spec, but there has been no live run against real accounts yet. Field-name mistakes are possible; `describe_method` and the raw tools let you fix a request on the spot.
-- **An account shadows env vars.** The active account in `cabinets.json` takes priority over environment variables. An unexplained 401 or "Client-Id should be positive integer" — check that file first.
+- **Active cabinet.** Environment variables are used only when no cabinet is selected. If the active cabinet is incomplete, `doctor` shows its name and the missing fields. Fill them in or switch cabinets.
 
 ## License
 

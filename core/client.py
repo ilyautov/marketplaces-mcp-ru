@@ -1,7 +1,7 @@
 """Async HTTP client shared by every marketplace server.
 
 Responsibilities:
-- Load credentials from environment variables (never from code/args).
+- Load credentials from the active cabinet or, when none is selected, the environment.
 - Build service-specific auth headers.
 - Execute a request described by an EndpointSpec (or a raw path).
 - Retry on 429 with exponential backoff, honouring Retry-After.
@@ -149,16 +149,17 @@ class MarketplaceClient:
 
     # --- credential handling -------------------------------------------------
     def _creds_or_error(self) -> tuple[Optional[dict[str, str]], Optional[dict]]:
-        creds, _source = self.config.resolve_creds()
-        missing = [f for f in self.config.fields if not creds.get(f)]
+        cfg = self.config
+        creds, active = cfg.store.resolve_with_cabinet(cfg.name, cfg.fields, cfg.env_map)
+        missing = [f for f in cfg.fields if not creds.get(f)]
         if missing:
-            return None, make_error(
-                "auth",
-                f"Missing credentials for fields: {', '.join(missing)}. "
-                f"Add a cabinet with {self.config.name}_add_cabinet, run install.py, "
-                "or set the matching environment variables.",
-                retryable=False,
-            )
+            if active:
+                message = (f'Active cabinet "{active}" is missing {", ".join(missing)}. '
+                           "Update this cabinet or switch to a configured one.")
+            else:
+                names = ", ".join(cfg.env_map.get(f, f) for f in missing)
+                message = f"Missing credentials for {cfg.name}. Run install.py or set {names}."
+            return None, make_error("auth", message, retryable=False)
         return creds, None
 
     # --- OAuth2 client_credentials ------------------------------------------

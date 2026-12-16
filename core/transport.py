@@ -9,7 +9,8 @@ remote hosts:
     MCP_HTTP_HOST=127.0.0.1        bind address (use 0.0.0.0 inside Docker)
     MCP_HTTP_PORT=8000
     MCP_HTTP_ALLOWED_HOSTS=        comma-separated ``Host`` header allowlist
-                                   (DNS-rebinding guard; ``myhost:*`` wildcards ok)
+                                   (required outside loopback)
+    MCP_HTTP_ALLOWED_ORIGINS=      comma-separated browser origins, including scheme
 
 HTTP mode carries NO authentication of its own: whoever reaches the port can
 call every tool with the cabinet keys this process holds. Keep it on
@@ -48,20 +49,23 @@ def configure_http(mcp: Any, env: Optional[Mapping[str, str]] = None) -> None:
     port = int(port_raw) if port_raw else int(mcp.settings.port)
     if not (0 < port < 65536):
         raise ValueError(f"MCP_HTTP_PORT={port} is out of range")
-    mcp.settings.host = host
-    mcp.settings.port = port
-
-    allowed = [h.strip() for h in (env.get("MCP_HTTP_ALLOWED_HOSTS") or "").split(",")
-               if h.strip()]
-    if allowed:
-        from mcp.server.transport_security import TransportSecuritySettings
-
-        mcp.settings.transport_security = TransportSecuritySettings(
-            enable_dns_rebinding_protection=True, allowed_hosts=allowed,
-        )
-    elif host not in _LOOPBACK:
+    hosts = [h.strip() for h in env.get("MCP_HTTP_ALLOWED_HOSTS", "").split(",") if h.strip()]
+    origins = [o.strip() for o in env.get("MCP_HTTP_ALLOWED_ORIGINS", "").split(",") if o.strip()]
+    if not hosts and host not in _LOOPBACK:
         raise ValueError("Set MCP_HTTP_ALLOWED_HOSTS for a non-loopback HTTP listener. "
                          "Restrict network access and authenticate remote clients at the proxy.")
+    if hosts or origins:
+        from mcp.server.transport_security import TransportSecuritySettings
+
+        # On loopback an operator can override just the SDK's browser origins.
+        if not hosts:
+            hosts = mcp.settings.transport_security.allowed_hosts
+        mcp.settings.transport_security = TransportSecuritySettings(
+            enable_dns_rebinding_protection=True, allowed_hosts=hosts,
+            allowed_origins=origins,
+        )
+    mcp.settings.host = host
+    mcp.settings.port = port
 
 
 def run(mcp: Any, env: Optional[Mapping[str, str]] = None) -> None:

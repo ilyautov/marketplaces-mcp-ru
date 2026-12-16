@@ -15,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from core import doctor  # noqa: E402
+from core.credentials import CredentialStore  # noqa: E402
 
 _CRED_VARS = ("WB_API_TOKEN", "OZON_CLIENT_ID", "OZON_API_KEY",
               "OZON_PERF_CLIENT_ID", "OZON_PERF_CLIENT_SECRET")
@@ -53,6 +54,18 @@ def test_env_keys_make_service_ready_without_network(tmp_path):
     assert "dummy-token" not in out  # never echo a secret
     assert "env" in out
     assert "none — set OZON_CLIENT_ID, OZON_API_KEY" in out
+
+
+def test_doctor_reports_incomplete_active_cabinet(tmp_path):
+    store = CredentialStore(tmp_path / "home" / "cabinets.json")
+    store.add_cabinet("ozon", "shop", {"client_id": "saved-id"})
+    proc = _run(tmp_path, {"OZON_CLIENT_ID": "other-id", "OZON_API_KEY": "unused-value"})
+    assert proc.returncode == 1, proc.stderr
+    row = next(line for line in proc.stdout.splitlines() if "Ozon Seller" in line)
+    assert 'cabinet "shop"' in row and "api_key" in row
+    assert "OZON_" not in row and "client_id" not in row
+    assert "No credentials found" not in proc.stdout
+    assert "saved-id" not in proc.stdout and "unused-value" not in proc.stdout
 
 
 def test_table_and_exit_code_logic_offline():
