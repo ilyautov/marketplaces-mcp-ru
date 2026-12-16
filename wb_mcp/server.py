@@ -20,7 +20,8 @@ from typing import Optional
 
 from mcp.server.fastmcp import FastMCP
 
-from core.client import MarketplaceClient, ServiceConfig
+from core.client import ServiceConfig
+from wb_mcp.client import WildberriesClient
 from core.entities import EntityIndex
 from core.registry import Catalog
 from core.tools import register_cabinet_tools, register_generic_tools
@@ -52,7 +53,7 @@ WB_CONFIG = ServiceConfig(
 mcp = FastMCP("wb_mcp")
 entities = EntityIndex.load()
 catalog = Catalog.from_yaml(CATALOG_PATH, entities=entities)
-client = MarketplaceClient(WB_CONFIG)
+client = WildberriesClient(WB_CONFIG)
 
 # Register the generic schema-driven tools (wb_search_methods, wb_call_method,
 # wb_write_method, wb_delete_method, wb_get_raw, ...)

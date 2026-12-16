@@ -2,7 +2,10 @@
 
 > 🇷🇺 [Русская версия](README.md)
 
-Connects an AI assistant (Claude, Cursor, Codex, Cowork and others) directly to your Wildberries, Ozon, Yandex Market and Avito seller accounts. You ask in plain words; the agent pulls sales, orders, stock, prices, finance and reviews straight from the marketplace API (WB Seller API, Ozon Seller API, Yandex Market Partner API, Avito API) instead of inventing numbers.
+**marketplaces-mcp-ru** connects Claude, Cursor, Codex, Cowork and other AI assistants to your seller accounts. Ask how many units you sold last week and how many were returned. The assistant retrieves the figures through the WB Seller API, Ozon Seller API, Yandex Market Partner API and Avito API.
+
+- [Install the connector for free](#install) · [API guides in Russian](https://marketplaces-mcp-ru.aifrontier.tech/#api)
+- [Sales and returns reconciliation by AI Frontier](https://aifrontier.tech/uslugi/ii-dlya-marketpleisov/) · Optional paid service (page in Russian)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Docker](https://img.shields.io/badge/docker-ghcr.io-2D7D4F?logo=docker&logoColor=white)](https://github.com/ilyautov/marketplaces-mcp-ru/pkgs/container/marketplaces-mcp-ru)
@@ -42,7 +45,7 @@ Not sure where to start? Say "what can you do with my account". The agent will s
 
 ## Install
 
-A detailed guide for any audience is in [QUICKSTART.md](QUICKSTART.md). Three ways, one result:
+You can use the connector in your business and modify it for free under the [MIT license](LICENSE). No AI Frontier subscription is required. Choose an installation method below or follow the [step-by-step guide in Russian](QUICKSTART.md).
 
 1. **Ask your AI (no terminal).** Open Claude or Cowork and say "install the WB + Ozon MCP". The agent walks the bundled `marketplace-mcp-install/`. In the Cowork sandbox the final click stays with you; in Claude Code it installs fully on its own.
 2. **Download and click.** Grab `marketplaces-mcp-ru-v<version>.zip` from [GitHub Releases](https://github.com/ilyautov/marketplaces-mcp-ru/releases), unzip, double-click `install.command` (macOS) / `install.bat` (Windows), paste your keys. On Windows the installer can fetch Python via winget if it's missing.
@@ -56,6 +59,18 @@ You need Python 3.10+. Dependencies install themselves into a local `.venv` on f
 **Where to get keys.** Wildberries: seller.wildberries.ru → Settings → API access. Ozon: seller.ozon.ru → Settings → API keys. Yandex Market: partner.market.yandex.ru → Settings → API access (Api-Key). Avito: avito.ru → For business → Integrations → API (client_id + client_secret). Keys are stored locally in `~/.marketplace-mcp/cabinets.json` (`chmod 600`) and never written to the client config or printed into the chat.
 
 **Verify:** `python3 serve.py doctor --live` (or `uvx marketplaces-mcp-ru doctor --live`, or `npx -y marketplaces-mcp-ru doctor --live`) — tools and catalog sizes for all five servers, whether keys were found and where, plus one real read call per configured marketplace. Exit code 0 means every configured marketplace answered; secrets are never printed.
+
+## Reconciling sales and returns
+
+Suppose you sold 12 backpacks last week and customers returned 2. The marketplace report already shows 10 units net of returns. Subtracting the returns again would leave you with 8.
+
+**Check it yourself.** Replace the sample SKU with your own and ask your assistant.
+
+> Show last week’s sales and returns for SKU R-12. Which report rows make up the total? If you can’t tell whether the total already accounts for returns, show me what to check manually.
+
+**Hire AI Frontier for a paid feasibility check.** We test whether AI can reconcile sales and returns by SKU using your export. We show you the results, flag rows that need human review and recommend whether to run a pilot.
+
+[Scope and pricing in Russian](https://aifrontier.tech/uslugi/ii-dlya-marketpleisov/#nachalo). A description of the discrepancy is enough for the first conversation. Keep API keys and seller account exports out of public GitHub issues.
 
 ## Security
 
@@ -78,7 +93,7 @@ The catalog is built schema-driven from the official OpenAPI specs:
 | Catalog | File | Methods | Sections |
 |---|---|---:|---|
 | Wildberries | `wb_mcp/endpoints.yaml` | 307 | 70 |
-| Ozon Seller | `ozon_mcp/endpoints.yaml` | 441 | 67 |
+| Ozon Seller | `ozon_mcp/endpoints.yaml` | 491 | 66 |
 | Ozon Performance (ads) | `ozon_mcp/perf_endpoints.yaml` | 45 | 6 |
 | Yandex Market (Partner API) | `yandex_mcp/endpoints.yaml` | 165 | 29 |
 | Avito (business API) | `avito_mcp/endpoints.yaml` | 64 | 8 |
@@ -139,7 +154,7 @@ Most useful contributions: battle-verifying HTTP verbs (paths are reliable, verb
 
 **How is this better than scrapers and browser bots?** It's the direct Seller API by token, not page scraping: no captcha, no blocks, structured data — plus protection against accidentally changing a price or stock level.
 
-**Is it free?** Yes, open source under MIT.
+**What is free?** The connector itself. Your AI assistant and marketplace API providers set their own access terms. You can separately hire AI Frontier to [check sales and returns against your export](#reconciling-sales-and-returns).
 
 **Does it support Yandex Market and Avito?** Yes, since 0.5.0. Yandex Market uses the Partner API key from the seller cabinet (orders, offers, stocks, prices, reports, chats, quality index). Avito uses the client_id / client_secret pair from the Integrations page (Avito Delivery orders, listing stock and prices, stats, reviews, messenger, promotion). `yandex-mcp` and `avito-mcp` run standalone or inside the combined server.
 
@@ -162,7 +177,7 @@ MIT. Free and open source. Found a bug? Open an [issue](https://github.com/ilyau
 
 ## Who built this
 
-[Ilya Utov](https://github.com/ilyautov), the [AI Frontier](https://aifrontier.tech) lab. I write about how these tools work inside on [Telegram](https://t.me/gorilla_under_hood) and [LinkedIn](https://www.linkedin.com/in/ilyautov).
+I'm [Ilya Utov](https://github.com/ilyautov), founder of [AI Frontier](https://aifrontier.tech/), an applied AI lab in Nizhny Novgorod. We build AI systems for businesses, train teams and publish open-source tools. I write about how they work on [Telegram](https://t.me/gorilla_under_hood) and [LinkedIn](https://www.linkedin.com/in/ilyautov).
 
 **Nearby:**
 

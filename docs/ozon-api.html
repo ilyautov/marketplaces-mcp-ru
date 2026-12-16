@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>API Ozon Seller: как получить ключ, карта методов и частые ошибки</title>
-<meta name="description" content="Как получить Client-Id и Api-Key в кабинете Ozon Seller, что умеет Seller API и Performance API, карта из 486 методов по темам и разбор частых ошибок: 401, 404 при дрейфе версий, 405 на импортированных методах.">
+<meta name="description" content="Как получить Client-Id и Api-Key в кабинете Ozon Seller, что умеет Seller API и Performance API, карта из 536 методов по темам и разбор частых ошибок: 401, 404 при дрейфе версий, 405 на импортированных методах.">
 <meta property="og:title" content="API Ozon Seller: как получить ключ, карта методов и частые ошибки">
-<meta property="og:description" content="Как получить Client-Id и Api-Key в кабинете Ozon Seller, что умеет Seller API и Performance API, карта из 486 методов по темам и разбор частых ошибок: 401, 404 при дрейфе версий, 405 на импортированных методах.">
+<meta property="og:description" content="Как получить Client-Id и Api-Key в кабинете Ozon Seller, что умеет Seller API и Performance API, карта из 536 методов по темам и разбор частых ошибок: 401, 404 при дрейфе версий, 405 на импортированных методах.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://marketplaces-mcp-ru.aifrontier.tech/ozon-api.html">
 <meta property="og:image" content="https://marketplaces-mcp-ru.aifrontier.tech/assets/social-preview.png">
@@ -14,10 +14,9 @@
 <link rel="canonical" href="https://marketplaces-mcp-ru.aifrontier.tech/ozon-api.html">
 <link rel="icon" type="image/png" href="assets/social-preview.png">
 <link rel="apple-touch-icon" href="assets/social-preview.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="guides.css">
+<script src="home.js" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -32,7 +31,7 @@
     {
       "@type": "ListItem",
       "position": 2,
-      "name": "API Ozon Seller: ключ, методы и ошибки",
+      "name": "API Ozon Seller",
       "item": "https://marketplaces-mcp-ru.aifrontier.tech/ozon-api.html"
     }
   ]
@@ -72,7 +71,7 @@
       "name": "Сколько методов Ozon поддерживает marketplaces-mcp-ru?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "486: 441 метод Seller API и 45 методов Performance API. Каждый со схемой параметров и пометкой чтение, запись или необратимое действие."
+        "text": "Всего 536 методов. Из них 491 метод Seller API и 45 методов Performance API. Каждый со схемой параметров и пометкой чтение, запись или необратимое действие."
       }
     },
     {
@@ -87,227 +86,209 @@
 }
 </script>
 </head>
-<body>
+<body class="guide">
+<a class="skip" href="#top">К содержанию</a>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+</svg>
 
 <header>
   <div class="wrap nav">
-    <a class="brand" href="https://marketplaces-mcp-ru.aifrontier.tech/" aria-label="marketplaces-mcp-ru, на главную">
-      <span class="bars" aria-hidden="true"><span></span><span></span><span></span></span>
-      marketplaces-mcp-ru <small>· AI Frontier</small>
+    <a class="brand" href="index.html" aria-label="marketplaces-mcp-ru, на главную">
+      <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+        <path fill="currentColor" d="M7 3h22a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6H16L5 35l2-6a6 6 0 0 1-6-6V9a6 6 0 0 1 6-6Z"/>
+        <path stroke="#141019" stroke-width="4.5" d="M10 23v-7m8 7V12m8 11V8"/>
+      </svg>
+      marketplaces-mcp-ru
     </a>
-    <nav class="nav-links" aria-label="Основная навигация">
-      <a href="ozon-api.html">Ozon</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" hidden>
+      Меню <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></svg>
+    </button>
+    <nav id="navigation" aria-label="Основная навигация">
+      <a href="ozon-api.html" aria-current="page">Ozon</a>
       <a href="wildberries-api.html">Wildberries</a>
       <a href="yandex-market-api.html">Яндекс Маркет</a>
       <a href="avito-api.html">Авито</a>
-      <a href="https://business-mcp-ru.aifrontier.tech/">Деловые сервисы: hh.ru, VK, ЭДО</a>
-      <a class="btn btn-primary" href="https://github.com/ilyautov/marketplaces-mcp-ru">GitHub</a>
+      <a href="https://business-mcp-ru.aifrontier.tech/">Деловые сервисы</a>
+      <a class="github" href="https://github.com/ilyautov/marketplaces-mcp-ru">GitHub <svg class="icon out" aria-hidden="true"><use href="#arrow"/></svg></a>
     </nav>
   </div>
 </header>
 
-<main id="top">
-
-  <section class="s">
-    <div class="wrap">
-      <nav class="crumbs" aria-label="Хлебные крошки">
-        <a href="index.html">Главная</a> · API Ozon Seller: ключ, методы и ошибки
-      </nav>
-      <div class="sec-head">
-        <h1>API Ozon Seller: ключ, методы и ошибки</h1>
-        <p>Ozon разводит продавца по двум разным API с разной авторизацией. Seller API отвечает за товары, заказы, цены, финансы и отзывы, Performance API за рекламу. Ниже: где взять ключи для обоих, что внутри каждого раздела и что означают ошибки, на которые уходит больше всего времени.</p>
+<main id="top" tabindex="-1">
+  <section class="hero">
+    <div class="scene">
+      <img src="assets/ai-couriers-wide.jpg" width="1280" height="640" fetchpriority="high" alt="Горо и курьер показывают на планшете связь ИИ с заказами, ценами, остатками и продажами">
+    </div>
+    <div class="wrap hero-copy">
+      <div class="eyebrow crumbs" role="navigation" aria-label="Хлебные крошки">
+        <a href="index.html">Главная</a> / <a href="index.html#api">Справочники API</a>
+      </div>
+      <h1><em>API</em> Ozon Seller</h1>
+      <p class="lead">Seller API отвечает за товары, заказы, цены и отзывы. Для управления рекламой через Performance API понадобятся отдельные ключи.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="index.html#install">Установить бесплатно <svg class="icon out" aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a class="btn secondary" href="https://docs.ozon.ru/api/seller/"><span>Документация<span class="provider"> Ozon</span></span> <svg class="icon out" aria-hidden="true"><use href="#arrow"/></svg></a>
       </div>
     </div>
   </section>
 
-  <!-- КЛЮЧИ -->
-  <section class="s alt" id="keys">
+  <div class="toc" role="navigation" aria-label="Разделы справочника">
     <div class="wrap">
+      <a href="#keys"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="16" cy="8" r="6"/><path d="m12 12-9 9m2-2 3 3m0-6 2 2m6-11 1 1"/></svg>Доступ</a>
+      <a href="#methods"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 10v10"/></svg>Карта методов</a>
+      <a href="#errors"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3Zm0 7v4m0 3v.2"/></svg>Ошибки</a>
+      <a href="#chat"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H9l-6 4V6a3 3 0 0 1 3-3ZM8 9h8m-8 4h5"/></svg>Запросы в чате</a>
+      <a href="#faq"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.1-1.5 2.2m0 3v.2"/></svg>Вопросы</a>
+      <a href="#opensource"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-4-13-2 16"/></svg>Код проекта</a>
+    </div>
+  </div>
+
+  <section class="chapter" id="keys">
+    <div class="wrap split">
       <div class="sec-head">
+        <div class="eyebrow">Подключение</div>
         <h2>Как получить доступ</h2>
+        <a class="more" href="#chat">Как работать через ИИ <svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg></a>
       </div>
-      <div class="steps">
-        <div class="step">
-          <div>
-            <h3>Seller API: Client-Id и Api-Key</h3>
-            <p>Зайдите в кабинет <b class="mono">seller.ozon.ru</b>, откройте <b>Настройки</b>, раздел <b>API-ключи</b>. Ozon выдаёт пару: <b class="mono">Client-Id</b> (число) и <b class="mono">Api-Key</b>. Оба уходят в заголовки одноимённых имён, хост запроса <b class="mono">api-seller.ozon.ru</b>.</p>
-          </div>
-        </div>
-        <div class="step">
-          <div>
-            <h3>Performance API: client_id и client_secret</h3>
-            <p>Рекламный кабинет живёт отдельно и авторизуется по OAuth2: пара <b class="mono">client_id</b> и <b class="mono">client_secret</b> меняется на токен, хост <b class="mono">api-performance.ozon.ru</b>. Ключи Seller API там не работают, и наоборот.</p>
-          </div>
-        </div>
-        <div class="step">
-          <div>
-            <h3>Куда положить, чтобы не хранить в открытую</h3>
-            <p>Сервер спросит ключи при первом запуске и положит их в <b class="mono">~/.marketplace-mcp/cabinets.json</b> с правами <b class="mono">chmod 600</b>. В репозиторий и в чат они не попадают. Магазинов можно подключить несколько и переключаться между ними прямо из чата.</p>
-          </div>
-        </div>
-      </div>
+      <ol class="steps">
+        <li><h3>Seller API: Client-Id и Api-Key</h3><p>Зайдите в кабинет <b class="mono">seller.ozon.ru</b>, откройте <b>Настройки</b>, раздел <b>API-ключи</b>. Ozon выдаёт пару: <b class="mono">Client-Id</b> (число) и <b class="mono">Api-Key</b>. Оба уходят в заголовки одноимённых имён, хост запроса <b class="mono">api-seller.ozon.ru</b>.</p></li>
+        <li><h3>Performance API: client_id и client_secret</h3><p>Рекламный кабинет живёт отдельно и авторизуется по OAuth2: пара <b class="mono">client_id</b> и <b class="mono">client_secret</b> меняется на токен, хост <b class="mono">api-performance.ozon.ru</b>. Ключи Seller API там не работают, и наоборот.</p></li>
+        <li><h3>Куда положить, чтобы не хранить в открытую</h3><p>Сервер спросит ключи при первом запуске и положит их в <b class="mono">~/.marketplace-mcp/cabinets.json</b> с правами <b class="mono">chmod 600</b>. В репозиторий и в чат они не попадают. Магазинов можно подключить несколько и переключаться между ними прямо из чата.</p></li>
+      </ol>
     </div>
   </section>
 
-  <!-- КАРТА МЕТОДОВ -->
-  <section class="s" id="methods">
+  <section class="chapter" id="methods">
     <div class="wrap">
       <div class="sec-head">
         <h2>Карта методов</h2>
-        <p>Таблицы собраны из того же каталога, который грузит сервер, поэтому они не расходятся с кодом. Колонки показывают, как метод классифицирует safety-гейт: перед записью агент предупреждает, перед необратимым действием требует подтверждения. Оговорка про Ozon: он использует POST и для чтения тоже, поэтому класс тут определяется по последнему сегменту пути, а не по HTTP-глаголу. /v1/report/list читает, /v1/report/create пишет.</p>
+        <p>Seller API и Performance API приведены отдельно. Ozon использует POST и для чтения. Например, /v1/report/list читает список отчётов, а /v1/report/create создаёт отчёт.</p>
       </div>
-      <div class="tw">
-      <table class="mtable">
-        <caption>Seller API, 491 метода</caption>
-        <thead><tr><th>Раздел</th><th class="num">Методов</th><th class="num">Чтение</th><th class="num">Запись</th><th class="num">Необратимые</th></tr></thead>
+      <table class="mtable themes">
+        <caption>Методы Seller API (491)</caption>
+        <thead><tr><th scope="col">Раздел</th><th scope="col" class="num">Всего</th><th scope="col" class="num">Чтение</th><th scope="col" class="num">Запись</th><th scope="col" class="num">Необратимые</th></tr></thead>
         <tbody>
-        <tr><td>Заказы FBS и доставка</td><td class="num">122</td><td class="num">43</td><td class="num">77</td><td class="num">2</td></tr>
-        <tr><td>Заказы FBO и склады</td><td class="num">80</td><td class="num">48</td><td class="num">29</td><td class="num">3</td></tr>
-        <tr><td>Товары и карточки</td><td class="num">61</td><td class="num">35</td><td class="num">24</td><td class="num">2</td></tr>
-        <tr><td>Кросс-док FBP</td><td class="num">48</td><td class="num">17</td><td class="num">28</td><td class="num">3</td></tr>
-        <tr><td>Акции и продвижение</td><td class="num">35</td><td class="num">13</td><td class="num">20</td><td class="num">2</td></tr>
-        <tr><td>Отзывы, вопросы и чаты</td><td class="num">32</td><td class="num">13</td><td class="num">17</td><td class="num">2</td></tr>
-        <tr><td>Возвраты и отмены</td><td class="num">31</td><td class="num">12</td><td class="num">19</td><td class="num">0</td></tr>
-        <tr><td>Финансы и отчёты</td><td class="num">27</td><td class="num">12</td><td class="num">15</td><td class="num">0</td></tr>
-        <tr><td>Кабинет и служебное</td><td class="num">22</td><td class="num">12</td><td class="num">9</td><td class="num">1</td></tr>
-        <tr><td>Цены и остатки</td><td class="num">20</td><td class="num">10</td><td class="num">10</td><td class="num">0</td></tr>
-        <tr><td>Аналитика</td><td class="num">13</td><td class="num">12</td><td class="num">1</td><td class="num">0</td></tr>
+        <tr><th scope="row">Заказы FBS и доставка</th><td class="num" data-label="Всего">122</td><td class="num" data-label="Чтение">43</td><td class="num" data-label="Запись">77</td><td class="num" data-label="Необратимые">2</td></tr>
+        <tr><th scope="row">Заказы FBO и склады</th><td class="num" data-label="Всего">80</td><td class="num" data-label="Чтение">48</td><td class="num" data-label="Запись">29</td><td class="num" data-label="Необратимые">3</td></tr>
+        <tr><th scope="row">Товары и карточки</th><td class="num" data-label="Всего">61</td><td class="num" data-label="Чтение">35</td><td class="num" data-label="Запись">24</td><td class="num" data-label="Необратимые">2</td></tr>
+        <tr><th scope="row">Кросс-док FBP</th><td class="num" data-label="Всего">48</td><td class="num" data-label="Чтение">17</td><td class="num" data-label="Запись">28</td><td class="num" data-label="Необратимые">3</td></tr>
+        <tr><th scope="row">Акции и продвижение</th><td class="num" data-label="Всего">35</td><td class="num" data-label="Чтение">13</td><td class="num" data-label="Запись">20</td><td class="num" data-label="Необратимые">2</td></tr>
+        <tr><th scope="row">Отзывы, вопросы и чаты</th><td class="num" data-label="Всего">32</td><td class="num" data-label="Чтение">13</td><td class="num" data-label="Запись">17</td><td class="num" data-label="Необратимые">2</td></tr>
+        <tr><th scope="row">Возвраты и отмены</th><td class="num" data-label="Всего">31</td><td class="num" data-label="Чтение">12</td><td class="num" data-label="Запись">19</td><td class="num" data-label="Необратимые">0</td></tr>
+        <tr><th scope="row">Финансы и отчёты</th><td class="num" data-label="Всего">27</td><td class="num" data-label="Чтение">12</td><td class="num" data-label="Запись">15</td><td class="num" data-label="Необратимые">0</td></tr>
+        <tr><th scope="row">Кабинет и служебное</th><td class="num" data-label="Всего">22</td><td class="num" data-label="Чтение">12</td><td class="num" data-label="Запись">9</td><td class="num" data-label="Необратимые">1</td></tr>
+        <tr><th scope="row">Цены и остатки</th><td class="num" data-label="Всего">20</td><td class="num" data-label="Чтение">10</td><td class="num" data-label="Запись">10</td><td class="num" data-label="Необратимые">0</td></tr>
+        <tr><th scope="row">Аналитика</th><td class="num" data-label="Всего">13</td><td class="num" data-label="Чтение">12</td><td class="num" data-label="Запись">1</td><td class="num" data-label="Необратимые">0</td></tr>
         </tbody>
-        <tfoot><tr><th>Всего</th><th class="num">491</th><th class="num"></th><th class="num"></th><th class="num"></th></tr></tfoot>
+        <tfoot><tr><th scope="row">Итого</th><td class="num" data-label="Всего">491</td><td class="num" data-label="Чтение">227</td><td class="num" data-label="Запись">249</td><td class="num" data-label="Необратимые">15</td></tr></tfoot>
       </table>
-      </div>
-      <div class="tw">
-      <table class="mtable">
+      <table class="mtable themes">
         <caption>Performance API (реклама), 45 методов</caption>
-        <thead><tr><th>Раздел</th><th class="num">Методов</th><th class="num">Чтение</th><th class="num">Запись</th><th class="num">Необратимые</th></tr></thead>
+        <thead><tr><th scope="col">Раздел</th><th scope="col" class="num">Всего</th><th scope="col" class="num">Чтение</th><th scope="col" class="num">Запись</th><th scope="col" class="num">Необратимые</th></tr></thead>
         <tbody>
-        <tr><td>Статистика рекламы</td><td class="num">16</td><td class="num">16</td><td class="num">0</td><td class="num">0</td></tr>
-        <tr><td>Продвижение в поиске</td><td class="num">11</td><td class="num">4</td><td class="num">6</td><td class="num">1</td></tr>
-        <tr><td>Кампании и объявления</td><td class="num">9</td><td class="num">4</td><td class="num">5</td><td class="num">0</td></tr>
-        <tr><td>Товары в рекламе</td><td class="num">5</td><td class="num">2</td><td class="num">2</td><td class="num">1</td></tr>
-        <tr><td>Вендорская реклама</td><td class="num">4</td><td class="num">4</td><td class="num">0</td><td class="num">0</td></tr>
+        <tr><th scope="row">Статистика рекламы</th><td class="num" data-label="Всего">16</td><td class="num" data-label="Чтение">16</td><td class="num" data-label="Запись">0</td><td class="num" data-label="Необратимые">0</td></tr>
+        <tr><th scope="row">Продвижение в поиске</th><td class="num" data-label="Всего">11</td><td class="num" data-label="Чтение">4</td><td class="num" data-label="Запись">6</td><td class="num" data-label="Необратимые">1</td></tr>
+        <tr><th scope="row">Кампании и объявления</th><td class="num" data-label="Всего">9</td><td class="num" data-label="Чтение">4</td><td class="num" data-label="Запись">5</td><td class="num" data-label="Необратимые">0</td></tr>
+        <tr><th scope="row">Товары в рекламе</th><td class="num" data-label="Всего">5</td><td class="num" data-label="Чтение">2</td><td class="num" data-label="Запись">2</td><td class="num" data-label="Необратимые">1</td></tr>
+        <tr><th scope="row">Вендорская реклама</th><td class="num" data-label="Всего">4</td><td class="num" data-label="Чтение">4</td><td class="num" data-label="Запись">0</td><td class="num" data-label="Необратимые">0</td></tr>
         </tbody>
-        <tfoot><tr><th>Всего</th><th class="num">45</th><th class="num"></th><th class="num"></th><th class="num"></th></tr></tfoot>
+        <tfoot><tr><th scope="row">Итого</th><td class="num" data-label="Всего">45</td><td class="num" data-label="Чтение">30</td><td class="num" data-label="Запись">13</td><td class="num" data-label="Необратимые">2</td></tr></tfoot>
       </table>
-      </div>
-      <p class="small" style="color:var(--mute);margin-top:20px;max-width:70ch">
-        Курированное ядро выверено на живых кабинетах. Остальное импортировано из спецификаций: пути надёжны, HTTP-глаголы не всегда, считайте такие записи картой для разведки. Официальная документация: <a href="https://docs.ozon.ru/api/seller/">docs.ozon.ru/api/seller</a>.
-      </p>
+      <p class="reference">Таблицы собраны из каталога коннектора. Часть методов импортирована из спецификаций и не проверена на реальных кабинетах. Перед вызовом сверьте версию, путь и тип запроса с <a href="https://docs.ozon.ru/api/seller/">документацией площадки на docs.ozon.ru/api/seller</a>.</p>
     </div>
   </section>
 
-  <!-- ОШИБКИ -->
-  <section class="s alt" id="errors">
-    <div class="wrap">
+  <section class="chapter" id="errors">
+    <div class="wrap split">
       <div class="sec-head">
-        <h2>Частые ошибки и что они значат</h2>
+        <h2>Частые ошибки</h2>
+        <p>Откройте описание ошибки, чтобы узнать, что проверить в первую очередь.</p>
       </div>
-      <div class="faq">
-        <div class="faq-item">
-          <h3>401 или «Client-Id should be positive integer», хотя ключ верный</h3>
-          <p>Первым делом смотрите не переменные окружения, а <b class="mono">~/.marketplace-mcp/cabinets.json</b>: активный кабинет в этом файле имеет приоритет над env и молча затеняет то, что вы экспортировали в терминале.</p>
-        </div>
-        <div class="faq-item">
-          <h3>404 на методе, который точно существует</h3>
-          <p>Ozon дрейфует по версиям, и разные разделы живут на разных: список товаров на <b class="mono">v3</b>, атрибуты на <b class="mono">v4</b>, цены на <b class="mono">v5</b>. При 404 проверяйте версию в пути раньше всего остального.</p>
-        </div>
-        <div class="faq-item">
-          <h3>405 Method Not Allowed</h3>
-          <p>Скорее всего это метод, импортированный из спецификации: путь у таких записей надёжный, а HTTP-глагол не всегда. Живая проба находила методы, помеченные GET, которые на деле POST. Сверьтесь с документацией или вызовите через raw-инструменты (<b class="mono">ozon_get_raw</b> и соседние).</p>
-        </div>
+      <div>
+        <details><summary><h3>401 или «Client-Id should be positive integer», хотя ключ верный</h3></summary><p>Первым делом смотрите не переменные окружения, а <b class="mono">~/.marketplace-mcp/cabinets.json</b>: активный кабинет в этом файле имеет приоритет над env и молча затеняет то, что вы экспортировали в терминале.</p></details>
+        <details><summary><h3>404 на методе, который точно существует</h3></summary><p>Ozon дрейфует по версиям, и разные разделы живут на разных: список товаров на <b class="mono">v3</b>, атрибуты на <b class="mono">v4</b>, цены на <b class="mono">v5</b>. При 404 проверяйте версию в пути раньше всего остального.</p></details>
+        <details><summary><h3>405 Method Not Allowed</h3></summary><p>Скорее всего это метод, импортированный из спецификации: путь у таких записей надёжный, а HTTP-глагол не всегда. Живая проба находила методы, помеченные GET, которые на деле POST. Сверьтесь с документацией или вызовите через raw-инструменты (<b class="mono">ozon_get_raw</b> и соседние).</p></details>
       </div>
     </div>
   </section>
 
-  <!-- В ЧАТЕ -->
-  <section class="s" id="chat">
+  <section class="chapter" id="chat">
     <div class="wrap">
-      <div class="sec-head">
-        <h2>То же самое одной фразой</h2>
-        <p>Если разбираться с методами руками не хочется, всё перечисленное выше вызывается из чата обычными словами. Проект и есть MCP-сервер: он отдаёт эти методы ИИ-ассистенту как инструменты, а тот подбирает нужный сам.</p>
-      </div>
-      <div class="usage">
-        <div class="ucard">
-          <h3>Скажите так</h3>
+      <div class="split">
+        <div class="sec-head">
+          <div class="eyebrow">MCP-коннектор · MIT</div>
+          <h2>Запросы в чате</h2>
+          <p>Подключите кабинет к ИИ-ассистенту с поддержкой MCP. Вставьте запрос в чат и проверьте предложенные изменения перед подтверждением.</p>
+        </div>
+        <div>
           <span class="prompt">покажи продажи на Ozon за неделю по дням</span>
           <span class="prompt">какие товары с красным индексом цены</span>
           <span class="prompt">вытащи отчёт о начислениях за прошлый месяц</span>
           <span class="prompt">собери отзывы ниже 4 звёзд и сгруппируй жалобы</span>
         </div>
-        <div class="ucard">
-          <h3>Что для этого нужно</h3>
-          <p>Ключи из первого раздела и одна строка установки. Нужен только Ozon: отдельный пакет <a href="https://github.com/ilyautov/ozon-mcp-ru"><b class="mono">ozon-mcp-ru</b></a>, тот же сервер одним маркетплейсом. Нужны все четыре: <b class="mono">npx -y marketplaces-mcp-ru</b> или <b class="mono">uvx marketplaces-mcp-ru</b>, а в Claude Desktop бандл <b class="mono">.mcpb</b> из релизов ставится в один клик.</p>
-          <p style="margin-top:12px"><a class="btn btn-primary" href="index.html#install">Как установить</a></p>
+      </div>
+      <div class="split setup">
+        <div class="sec-head">
+          <h3>Установка коннектора</h3>
+          <p>Коннектор бесплатный. Подписка на AI Frontier не нужна. Если вам нужен только Ozon, установите пакет <a href="https://github.com/ilyautov/ozon-mcp-ru"><code>ozon-mcp-ru</code></a>.</p>
+          <a class="btn primary" href="index.html#install">Установить бесплатно <svg class="icon out" aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
+        <div>
+          <h3>Все четыре площадки</h3>
+          <p>Выберите одну команду для запуска общего сервера.</p>
+          <code class="command">npx -y marketplaces-mcp-ru</code>
+          <code class="command">uvx marketplaces-mcp-ru</code>
+          <p>Для Claude Desktop скачайте файл <code>.mcpb</code> из <a href="https://github.com/ilyautov/marketplaces-mcp-ru/releases">GitHub Releases</a>.</p>
+        </div>
+      </div>
+      <p class="service-link">Для сверки продаж и возвратов на вашей выгрузке можно отдельно заказать <a href="https://aifrontier.tech/uslugi/ii-dlya-marketpleisov/">платный предпилот AI Frontier</a>.</p>
+    </div>
+  </section>
+
+  <section class="chapter" id="faq">
+    <div class="wrap split">
+      <h2>Частые вопросы</h2>
+      <div>
+        <details><summary><h3>Как получить API-ключ Ozon?</h3></summary><p>seller.ozon.ru, раздел Настройки, пункт API-ключи. Ozon выдаёт пару Client-Id и Api-Key, оба нужны. Для рекламы ключи берутся отдельно, в Performance API, и авторизация там по OAuth2.</p></details>
+        <details><summary><h3>Чем Seller API отличается от Performance API у Ozon?</h3></summary><p>Это два разных API с разной авторизацией и разными хостами. Seller API (api-seller.ozon.ru) отвечает за товары, заказы, цены, остатки, финансы и отзывы. Performance API (api-performance.ozon.ru) отвечает только за рекламу. Ключи одного в другом не работают.</p></details>
+        <details><summary><h3>Почему API Ozon отвечает 404 на существующий метод?</h3></summary><p>Ozon дрейфует по версиям путей: список товаров на v3, атрибуты на v4, цены на v5. При 404 проверьте версию в пути раньше всего остального.</p></details>
+        <details><summary><h3>Сколько методов Ozon поддерживает marketplaces-mcp-ru?</h3></summary><p>Всего 536 методов. Из них 491 метод Seller API и 45 методов Performance API. Каждый со схемой параметров и пометкой чтение, запись или необратимое действие.</p></details>
+        <details><summary><h3>Можно поставить только Ozon, без остальных маркетплейсов?</h3></summary><p>Да, для этого есть отдельный пакет ozon-mcp-ru: он поднимает один сервер Ozon, без остальных площадок. Внутри тот же код и тот же каталог, что в marketplaces-mcp-ru, они приходят зависимостью. Строка установки лежит в его репозитории.</p></details>
       </div>
     </div>
   </section>
 
-  <!-- FAQ -->
-  <section class="s alt" id="faq">
+  <section id="opensource">
     <div class="wrap">
-      <div class="sec-head">
-        <h2>Частые вопросы</h2>
-      </div>
-      <div class="faq">
-        <div class="faq-item">
-          <h3>Как получить API-ключ Ozon?</h3>
-          <p>seller.ozon.ru, раздел Настройки, пункт API-ключи. Ozon выдаёт пару Client-Id и Api-Key, оба нужны. Для рекламы ключи берутся отдельно, в Performance API, и авторизация там по OAuth2.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Чем Seller API отличается от Performance API у Ozon?</h3>
-          <p>Это два разных API с разной авторизацией и разными хостами. Seller API (api-seller.ozon.ru) отвечает за товары, заказы, цены, остатки, финансы и отзывы. Performance API (api-performance.ozon.ru) отвечает только за рекламу. Ключи одного в другом не работают.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Почему API Ozon отвечает 404 на существующий метод?</h3>
-          <p>Ozon дрейфует по версиям путей: список товаров на v3, атрибуты на v4, цены на v5. При 404 проверьте версию в пути раньше всего остального.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Сколько методов Ozon поддерживает marketplaces-mcp-ru?</h3>
-          <p>486: 441 метод Seller API и 45 методов Performance API. Каждый со схемой параметров и пометкой чтение, запись или необратимое действие.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Можно поставить только Ozon, без остальных маркетплейсов?</h3>
-          <p>Да, для этого есть отдельный пакет ozon-mcp-ru: он поднимает один сервер Ozon, без остальных площадок. Внутри тот же код и тот же каталог, что в marketplaces-mcp-ru, они приходят зависимостью. Строка установки лежит в его репозитории.</p>
-        </div>
+      <div class="eyebrow">Открытый проект · MIT</div>
+      <h2>Каталог методов <em>на GitHub</em></h2>
+      <p>В репозитории есть исходный код и каталоги, из которых собраны таблицы этого справочника.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/ilyautov/marketplaces-mcp-ru">Открыть на GitHub <svg class="icon out" aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a class="btn secondary" href="https://github.com/ilyautov/ozon-mcp-ru">Пакет ozon-mcp-ru</a>
+        <a class="btn secondary" href="https://github.com/ilyautov/marketplaces-mcp-ru/issues">Сообщить об ошибке</a>
       </div>
     </div>
   </section>
-
-  <section class="s">
-    <div class="wrap">
-      <div class="oss">
-        <div class="kicker">открытый проект</div>
-        <h2>Каталог методов открыт. Берите, форкайте, улучшайте.</h2>
-        <p>Всё это лежит в репозитории под MIT, включая машиночитаемые каталоги, из которых собраны таблицы на этой странице. Нашли неточность в методе, поправьте или заведите issue.</p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="https://github.com/ilyautov/marketplaces-mcp-ru">★ Открыть на GitHub</a>
-          <a class="btn btn-ghost" href="https://github.com/ilyautov/ozon-mcp-ru">Пакет ozon-mcp-ru</a>
-          <a class="btn btn-ghost" href="https://github.com/ilyautov/marketplaces-mcp-ru/issues">Завести issue</a>
-        </div>
-        <div class="repo-line">github.com/ilyautov/marketplaces-mcp-ru</div>
-      </div>
-    </div>
-  </section>
-
 </main>
 
 <footer>
   <div class="wrap foot">
+    <p>marketplaces-mcp-ru · alpha · MIT<br>Проект <a href="https://aifrontier.tech">AI Frontier</a></p>
     <div>
-      <span class="alpha">alpha</span>
-      &nbsp; Инструмент, а не замена аналитику. Решения по цене и закупкам за вами.
-    </div>
-    <div>
-      <a href="privacy.html">Конфиденциальность</a> ·
-      <a href="https://github.com/ilyautov/marketplaces-mcp-ru">GitHub</a> ·
-      <a href="https://business-mcp-ru.aifrontier.tech/">business-mcp-ru</a> ·
-      <a href="https://t.me/gorilla_under_hood">Telegram</a> ·
-      <a href="https://ilyautov.github.io/">Все проекты</a> ·
-      Сделано в <a href="https://aifrontier.tech">AI Frontier</a> · MIT
+      <a href="privacy.html">Конфиденциальность</a>
+      <a href="https://github.com/ilyautov/marketplaces-mcp-ru">GitHub</a>
+      <a href="https://business-mcp-ru.aifrontier.tech/">business-mcp-ru</a>
+      <a href="https://moysklad-mcp-ru.aifrontier.tech/">moysklad-mcp-ru</a>
+      <a href="https://t.me/gorilla_under_hood">Telegram</a>
+      <a href="https://ilyautov.github.io/">Все проекты</a>
     </div>
   </div>
 </footer>
+<div id="copy-status" role="status"></div>
 
 </body>
 </html>

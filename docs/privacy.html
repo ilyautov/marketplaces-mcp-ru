@@ -4,155 +4,209 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Политика конфиденциальности marketplaces-mcp-ru</title>
-<meta name="description" content="Сервер работает на вашей машине и ходит только в Seller API Wildberries, Ozon, Яндекс Маркета и Авито. Телеметрии нет, ключи лежат локально в ~/.marketplace-mcp/cabinets.json.">
+<meta name="description" content="Где marketplaces-mcp-ru хранит ключи, какие данные получает ваш ИИ-клиент, как удалить кабинет и как работает демо с Горо.">
 <meta property="og:title" content="Политика конфиденциальности marketplaces-mcp-ru">
-<meta property="og:description" content="Сервер работает на вашей машине и ходит только в Seller API Wildberries, Ozon, Яндекс Маркета и Авито. Телеметрии нет, ключи лежат локально в ~/.marketplace-mcp/cabinets.json.">
+<meta property="og:description" content="Где marketplaces-mcp-ru хранит ключи, какие данные получает ваш ИИ-клиент, как удалить кабинет и как работает демо с Горо.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://marketplaces-mcp-ru.aifrontier.tech/privacy.html">
 <meta property="og:image" content="https://marketplaces-mcp-ru.aifrontier.tech/assets/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://marketplaces-mcp-ru.aifrontier.tech/privacy.html">
 <link rel="icon" type="image/png" href="assets/social-preview.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="guides.css">
+<link rel="stylesheet" href="privacy.css">
+<script src="home.js" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebPage",
   "name": "Политика конфиденциальности marketplaces-mcp-ru",
-  "description": "Сервер работает на вашей машине и ходит только в Seller API Wildberries, Ozon, Яндекс Маркета и Авито. Телеметрии нет, ключи лежат локально в ~/.marketplace-mcp/cabinets.json.",
+  "description": "Где marketplaces-mcp-ru хранит ключи, какие данные получает ваш ИИ-клиент, как удалить кабинет и как работает демо с Горо.",
   "url": "https://marketplaces-mcp-ru.aifrontier.tech/privacy.html",
   "inLanguage": "ru",
-  "dateModified": "2026-09-14",
+  "dateModified": "2026-12-13",
   "isPartOf": {"@type": "WebSite", "name": "marketplaces-mcp-ru", "url": "https://marketplaces-mcp-ru.aifrontier.tech/"},
   "publisher": {"@type": "Person", "name": "Ilya Utov", "url": "https://github.com/ilyautov"}
 }
 </script>
 </head>
-<body>
+<body class="guide">
+<a class="skip" href="#top">К содержанию</a>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+</svg>
 
 <header>
   <div class="wrap nav">
-    <a class="brand" href="https://marketplaces-mcp-ru.aifrontier.tech/" aria-label="marketplaces-mcp-ru, на главную">
-      <span class="bars" aria-hidden="true"><span></span><span></span><span></span></span>
-      marketplaces-mcp-ru <small>· AI Frontier</small>
+    <a class="brand" href="index.html" aria-label="marketplaces-mcp-ru, на главную">
+      <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+        <path fill="currentColor" d="M7 3h22a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6H16L5 35l2-6a6 6 0 0 1-6-6V9a6 6 0 0 1 6-6Z"/>
+        <path stroke="#141019" stroke-width="4.5" d="M10 23v-7m8 7V12m8 11V8"/>
+      </svg>
+      marketplaces-mcp-ru
     </a>
-    <nav class="nav-links" aria-label="Основная навигация">
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" hidden>
+      Меню <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></svg>
+    </button>
+    <nav id="navigation" aria-label="Основная навигация">
       <a href="ozon-api.html">Ozon</a>
       <a href="wildberries-api.html">Wildberries</a>
       <a href="yandex-market-api.html">Яндекс Маркет</a>
       <a href="avito-api.html">Авито</a>
-      <a href="https://business-mcp-ru.aifrontier.tech/">Деловые сервисы: hh.ru, VK, ЭДО</a>
-      <a class="btn btn-primary" href="https://github.com/ilyautov/marketplaces-mcp-ru">GitHub</a>
+      <a href="https://business-mcp-ru.aifrontier.tech/">Деловые сервисы</a>
+      <a class="github" href="https://github.com/ilyautov/marketplaces-mcp-ru">GitHub <svg class="icon out" aria-hidden="true"><use href="#arrow"/></svg></a>
     </nav>
   </div>
 </header>
 
-<main id="top">
-
-  <section class="s">
-    <div class="wrap">
-      <nav class="crumbs" aria-label="Хлебные крошки">
-        <a href="index.html">Главная</a> · Политика конфиденциальности
-      </nav>
-      <div class="sec-head">
-        <h1>Политика конфиденциальности</h1>
-        <p><b>marketplaces-mcp-ru</b> работает на вашей машине. Бэкенда, аналитики и телеметрии у проекта нет: собирать ваши данные попросту нечему.</p>
+<main id="top" tabindex="-1">
+  <section class="hero">
+    <div class="scene">
+      <img src="assets/ai-couriers-wide.jpg" width="1280" height="640" fetchpriority="high" alt="Горо и курьер показывают на планшете связь ИИ с заказами, ценами, остатками и продажами">
+    </div>
+    <div class="wrap hero-copy">
+      <div class="eyebrow crumbs" role="navigation" aria-label="Хлебные крошки">
+        <a href="index.html">Главная</a> / Конфиденциальность
+      </div>
+      <h1>Политика <br><em>конфиденциальности</em></h1>
+      <p class="lead">Коннектор работает на вашем устройстве. Ключи хранятся у вас. Ответы маркетплейсов видит ИИ-клиент, который вы подключили.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="#where">Путь данных <svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a class="btn secondary" href="#demo-privacy">Что видит Горо?</a>
       </div>
     </div>
   </section>
 
-  <section class="s alt" id="where">
+  <div class="toc" role="navigation" aria-label="Разделы политики">
     <div class="wrap">
+      <a href="#where"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="16" cy="8" r="6"/><path d="m12 12-9 9m2-2 3 3m0-6 2 2m6-11 1 1"/></svg>Ключи и данные</a>
+      <a href="#never"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3 6v6q1 7 9 10 8-3 9-10V6Z"/><path d="m8 12 3 3 5-6"/></svg>Приватность</a>
+      <a href="#third"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h18l-5-5m5 15H3l5 5"/></svg>Кто видит данные</a>
+      <a href="#delete"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>Удаление</a>
+    </div>
+  </div>
+
+  <section class="chapter" id="where">
+    <div class="wrap split">
       <div class="sec-head">
-        <h2>Что обрабатывается и где</h2>
+        <div class="eyebrow">Локальный коннектор</div>
+        <h2>От ключа <em>до ответа</em></h2>
       </div>
-      <div class="steps">
-        <div class="step">
-          <div>
-            <h3>Ключи</h3>
-            <p>API-ключи кабинетов Wildberries, Ozon, Ozon Performance, Яндекс Маркета и Авито хранятся локально в <b class="mono">~/.marketplace-mcp/cabinets.json</b>: файл с правами <b class="mono">chmod 600</b>, каталог <b class="mono">chmod 700</b>. Они уходят только в заголовке авторизации тех запросов, которые инициирует ваш агент. Хранить на диске не обязательно: то же самое принимается через переменные окружения <b class="mono">WB_API_TOKEN, OZON_CLIENT_ID, OZON_API_KEY, OZON_PERF_CLIENT_ID, OZON_PERF_CLIENT_SECRET, YANDEX_MARKET_API_KEY, AVITO_CLIENT_ID, AVITO_CLIENT_SECRET</b>.</p>
-          </div>
-        </div>
-        <div class="step">
-          <div>
-            <h3>Данные сервиса</h3>
-            <p>продажи, заказы, остатки, цены, финансы, отзывы и рекламные кампании приходят напрямую из API в вашего агента и обрабатываются на вашей машине. Сервер их не сохраняет и никуда не пересылает.</p>
-          </div>
-        </div>
-        <div class="step">
-          <div>
-            <h3>Белый список доменов</h3>
-            <p>Сетевой слой ходит только на <b class="mono">.wildberries.ru, .ozon.ru, .market.yandex.ru и .avito.ru</b>. Запрос на любой другой адрес отклоняется до отправки, так что подменённый в ответе адрес никуда не уведёт.</p>
-          </div>
-        </div>
+      <ol class="steps">
+        <li>
+          <h3>Ключи от кабинетов</h3>
+          <p>При локальной настройке через файл ключи хранятся в <code>~/.marketplace-mcp/cabinets.json</code>. Права доступа в Unix для файла — <code>600</code>, для каталога — <code>700</code>.</p>
+          <p>Можно передать ключи через переменные окружения. При установке через плагин Claude ключи из его настроек попадают в системное хранилище учётных данных.</p>
+          <details>
+            <summary>Имена переменных для каждой площадки</summary>
+            <dl>
+              <dt>Wildberries</dt><dd><code>WB_API_TOKEN</code></dd>
+              <dt>Ozon</dt><dd><code>OZON_CLIENT_ID</code>, <code>OZON_API_KEY</code></dd>
+              <dt>Ozon Performance</dt><dd><code>OZON_PERF_CLIENT_ID</code>, <code>OZON_PERF_CLIENT_SECRET</code></dd>
+              <dt>Яндекс Маркет</dt><dd><code>YANDEX_MARKET_API_KEY</code></dd>
+              <dt>Авито</dt><dd><code>AVITO_CLIENT_ID</code>, <code>AVITO_CLIENT_SECRET</code></dd>
+            </dl>
+          </details>
+        </li>
+        <li>
+          <h3>Запрос к площадке</h3>
+          <p>По команде вашего агента коннектор обращается к API площадки с вашими ключами. Он разрешает запросы только к доменам <code>wildberries.ru</code>, <code>ozon.ru</code>, <code>market.yandex.ru</code> и <code>avito.ru</code>, а также к их поддоменам. Запросы на другие адреса он отклоняет до отправки.</p>
+        </li>
+        <li>
+          <h3>Ответ в чате</h3>
+          <p>Данные о продажах, заказах, остатках, ценах, финансах, отзывах и рекламе коннектор возвращает вашему ИИ-клиенту. Сам коннектор эти ответы не сохраняет.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="chapter" id="never">
+    <div class="wrap split">
+      <div class="sec-head">
+        <div class="eyebrow">Приватность</div>
+        <h2>Чего сервер <em>не делает</em></h2>
+      </div>
+      <div class="policy-text">
+        <h3>Не собирает телеметрию</h3>
+        <p>У проекта нет своего бэкенда для сбора данных. Коннектор не отправляет разработчику ключи, данные кабинетов, статистику установок или отчёты об ошибках.</p>
+        <h3>Не выводит ключи в ответах</h3>
+        <p>Например, <code>wb_check_auth</code> показывает, есть ли ключ, и скрывает его значение. Коннектор не записывает секреты в конфигурацию MCP-клиента или в репозиторий. Не вставляйте ключи в чат.</p>
       </div>
     </div>
   </section>
 
-  <section class="s" id="never">
-    <div class="wrap">
+  <section class="chapter" id="third">
+    <div class="wrap split">
       <div class="sec-head">
-        <h2>Чего сервер не делает</h2>
+        <div class="eyebrow">Третьи стороны</div>
+        <h2>Кто видит <em>данные</em></h2>
       </div>
-      <div class="grid2">
-        <div class="card"><h3>Телеметрия</h3><p>Не отправляет ни аналитики, ни счётчиков установок, ни отчётов об ошибках.</p></div>
-        <div class="card"><h3>Звонок домой</h3><p>Внешних сервисов автора не существует, звонить некуда.</p></div>
-        <div class="card"><h3>Передача третьим лицам</h3><p>Ключи и данные не уходят никому, кроме самого сервиса, к которому вы подключаетесь.</p></div>
-        <div class="card"><h3>Утечка в чат и репозиторий</h3><p>Секреты не пишутся ни в конфиг клиента, ни в историю диалога, ни в git.</p></div>
+      <div class="policy-text">
+        <h3>Wildberries, Ozon, Яндекс Маркет и Авито</h3>
+        <p>Площадка получает запросы от вашего имени. Каждый маркетплейс обрабатывает их по своей политике конфиденциальности.</p>
+        <h3>Ваш ИИ-клиент</h3>
+        <p>Модель выбранного клиента обрабатывает текст диалога и ответы API. На эти данные распространяется политика вашего провайдера. Запрашивайте только те сведения, которыми готовы с ним поделиться.</p>
       </div>
     </div>
   </section>
 
-  <section class="s alt" id="third">
-    <div class="wrap">
+  <section class="chapter" id="delete">
+    <div class="wrap split">
       <div class="sec-head">
-        <h2>Третьи стороны</h2>
-        <p>Их ровно две, и обе выбираете вы сами.</p>
+        <div class="eyebrow">Управление доступом</div>
+        <h2>Хранение <em>и удаление</em></h2>
       </div>
-      <div class="grid2">
-        <div class="card">
-          <h3>Wildberries, Ozon, Яндекс Маркет и Авито</h3>
-          <p>Запросы идут в API сервиса по вашим ключам, от вашего имени. Что сервис делает с этими обращениями, описано в его собственной политике конфиденциальности, у нас на них влияния нет.</p>
-        </div>
-        <div class="card">
-          <h3>Ваш ИИ-клиент</h3>
-          <p>Claude, Cursor, Codex и другие: текст диалога обрабатывается по политике соответствующего провайдера. Ключ в чат вставлять не нужно, инструменты спроектированы так, чтобы секрет туда не попадал. <b class="mono">wb_check_auth</b> показывает наличие ключа, но не сам ключ.</p>
-        </div>
+      <div class="policy-text">
+        <h3>Удалить один кабинет из локального файла</h3>
+        <p>Вы сами определяете срок хранения. Для удаления записи используйте команду нужной площадки.</p>
+        <dl>
+          <dt>Wildberries</dt><dd><code>wb_remove_cabinet</code></dd>
+          <dt>Ozon</dt><dd><code>ozon_remove_cabinet</code></dd>
+          <dt>Ozon Performance</dt><dd><code>ozon_perf_remove_cabinet</code></dd>
+          <dt>Яндекс Маркет</dt><dd><code>ym_remove_cabinet</code></dd>
+          <dt>Авито</dt><dd><code>avito_remove_cabinet</code></dd>
+        </dl>
+        <h3>Удалить все записи из файла</h3>
+        <p>Удалите <code>~/.marketplace-mcp/cabinets.json</code>. Если вы задавали ключи в окружении или в настройках плагина, удалите их и там. Чтобы отозвать сам ключ, зайдите в кабинет площадки.</p>
       </div>
     </div>
   </section>
 
-  <section class="s" id="delete">
-    <div class="wrap">
+  <section id="demo-privacy" class="chapter">
+    <div class="wrap split">
       <div class="sec-head">
-        <h2>Хранение и удаление</h2>
-        <p>Ключи и кабинеты это ваши локальные файлы. Удаляются инструментом <b class="mono">wb_remove_cabinet, ozon_remove_cabinet, ozon_perf_remove_cabinet, yandex_remove_cabinet и avito_remove_cabinet</b> или удалением <b class="mono">~/.marketplace-mcp/cabinets.json</b>. Срок хранения задаёте вы: ничего не истекает само и ничего не копируется на сторону.</p>
+        <div class="eyebrow">Демо на сайте</div>
+        <h2>Что видит <em>Горо?</em></h2>
       </div>
-      <p>Политика обновляется вместе с релизами, актуальная версия всегда в <a href="https://github.com/ilyautov/marketplaces-mcp-ru/blob/main/PRIVACY_POLICY.md">репозитории</a>. Вопросы и сообщения о проблемах: <a href="https://github.com/ilyautov/marketplaces-mcp-ru/issues">issues проекта</a>.</p>
-      <p class="mono">Обновлено 14 сентября 2026 года.</p>
+      <div>
+        <p>Только вымышленные товары, цифры и отзывы. Демо выполняет готовые сценарии в вашем браузере. Оно не запрашивает ключи, не подключается к ИИ и не отправляет запросы на маркетплейсы.</p>
+        <p>Все изменения остаются в памяти этой страницы. Нажмите «Сбросить демо» или перезагрузите страницу, чтобы начать заново.</p>
+        <a class="more" href="index.html#demo">Попробовать демо <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
     </div>
   </section>
-
+  <div class="wrap policy-source">
+    <p>Актуальная <a href="https://github.com/ilyautov/marketplaces-mcp-ru/blob/main/PRIVACY_POLICY.md">политика в репозитории</a> обновляется вместе с релизами. Задать вопрос можно в <a href="https://github.com/ilyautov/marketplaces-mcp-ru/issues">Issues</a>. О проблеме безопасности <a href="https://github.com/ilyautov/marketplaces-mcp-ru/blob/main/SECURITY.md">сообщите автору приватно</a>.</p>
+    <p>Страница обновлена <time datetime="2026-12-13">13 декабря 2026 года</time>.</p>
+  </div>
 </main>
 
 <footer>
   <div class="wrap foot">
+    <p>marketplaces-mcp-ru · alpha · MIT<br>Проект <a href="https://aifrontier.tech">AI Frontier</a></p>
     <div>
-      <span class="alpha">alpha</span>
-      &nbsp; Инструмент, а не замена аналитику. Решения по цене и закупкам за вами.
-    </div>
-    <div>
-      <a href="https://github.com/ilyautov/marketplaces-mcp-ru">GitHub</a> ·
-      <a href="https://business-mcp-ru.aifrontier.tech/">business-mcp-ru</a> ·
-      <a href="https://t.me/gorilla_under_hood">Telegram</a> ·
-      <a href="https://ilyautov.github.io/">Все проекты</a> ·
-      Сделано в <a href="https://aifrontier.tech">AI Frontier</a> · MIT
+      <a href="index.html">На главную</a>
+      <a href="https://github.com/ilyautov/marketplaces-mcp-ru">GitHub</a>
+      <a href="https://business-mcp-ru.aifrontier.tech/">business-mcp-ru</a>
+      <a href="https://moysklad-mcp-ru.aifrontier.tech/">moysklad-mcp-ru</a>
+      <a href="https://t.me/gorilla_under_hood">Telegram</a>
+      <a href="https://ilyautov.github.io/">Все проекты</a>
     </div>
   </div>
 </footer>
-
+<div id="copy-status" role="status"></div>
 </body>
 </html>

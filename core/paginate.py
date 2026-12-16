@@ -15,6 +15,7 @@ Supported styles (EndpointSpec.pagination):
 - page_token      : Yandex Market — query pageToken (even on POST), response
                     (result.)paging.nextPageToken; page size is left to the
                     server unless the caller passes ``limit`` in the query
+- next_query      : WB adverts v3 — top-level next token echoed in GET query
 - none            : single request
 
 Item paths vary per endpoint (result.items, items, result.rows,
@@ -80,6 +81,15 @@ async def fetch_all(
     query = dict(base_query or {})
     body = dict(base_body or {})
     seen_cursor: Optional[str] = None
+    next_tokens: set[str] = set()
+    # WB treats ID lookup as a separate, single-request mode. Do not add limit
+    # or next to a query using either spelling of the campaign ID filter.
+    by_ids = style == "next_query" and ("advertIds" in query or "ids" in query)
+    if style == "next_query" and not by_ids:
+        query.setdefault("limit", min(50, max(1, limit)))
+        initial = query.get("next")
+        if isinstance(initial, str) and initial:
+            next_tokens.add(initial)
 
     while True:
         # paging params go in the query for GET, the body for POST
@@ -114,6 +124,24 @@ async def fetch_all(
 
         data = resp["data"]
         page_items = _dig(data, ipath)
+        if style == "next_query":
+            nxt = _dig(data, "next")
+            if not isinstance(page_items, list) or (
+                not isinstance(nxt, str) and not (by_ids and nxt is None)
+            ):
+                return make_error("server_error", "Unexpected WB adverts response: missing list or cursor.",
+                                  operation_id=spec.operation_id, endpoint=spec.path)
+            items.extend(page_items)
+            pages += 1
+            if len(items) > max_items:
+                return _result(items[:max_items], pages, truncated=True)
+            if not nxt:
+                return _result(items, pages, truncated=False)
+            if by_ids or len(items) >= max_items or pages >= max_pages or nxt in next_tokens:
+                return _result(items, pages, truncated=True)
+            next_tokens.add(nxt)
+            query["next"] = nxt
+            continue
         if page_items is None and isinstance(data, list):
             page_items = data
         page_items = page_items or []
