@@ -1,6 +1,7 @@
 # Wildberries analytical workflows — curated recipes over the catalog.
-# WB endpoints live-verified 2026-06-23 (stats sales/stocks/orders, prices,
-# feedbacks, questions). Field names below are grounded in real responses.
+# WB endpoints live-verified 2026-06-23 (stats sales/orders, prices, feedbacks,
+# questions). Field names below are grounded in real responses. Stocks moved to
+# the Analytics stocks report after WB retired /api/v1/supplier/stocks.
 
 workflows:
   - name: sales_pulse
@@ -22,12 +23,12 @@ workflows:
     category: warehouse
     when_to_use: Check current stock and warehouse remains to avoid stockouts.
     steps:
-      - operation_id: wb_stats_stocks
-        why: Current stock snapshot (no history).
+      - operation_id: wb_post_api_analytics_stocks_report_wb_warehouses
+        why: Current stock per size per WB warehouse (no history, refreshed every 30 min).
       - operation_id: wb_analytics_warehouse_remains
         why: Detailed warehouse-remains report (async — returns a task_id to poll).
     interpret: >
-      wb_stats_stocks is a point-in-time snapshot; there is no history, so store
+      The stocks report is a point-in-time snapshot; there is no history, so store
       snapshots yourself for trends. The remains report is async: create it, poll
       status, then download.
     common_mistakes:
@@ -51,16 +52,17 @@ workflows:
     steps:
       - operation_id: wb_stats_sales
         why: Sales over a window to compute average daily sales (ADS) per nmId.
-      - operation_id: wb_stats_stocks
-        why: Current available quantity per nmId (point-in-time snapshot).
+      - operation_id: wb_post_api_analytics_stocks_report_wb_warehouses
+        why: Current available quantity per nmId and size (point-in-time snapshot).
     interpret: >
       Per nmId: ADS = (count of sale rows in window) / (days in window). Use the
-      `nmId` field to join sales to stock. Days-of-cover = stock `quantity`
-      (available for sale) / ADS. Flag SKUs where cover < your lead time + safety
+      `nmId` field to join sales to stock, summing stock rows over sizes and
+      warehouses. Days-of-cover = stock `quantity` (available for sale) / ADS. Flag SKUs where cover < your lead time + safety
       buffer. `inWayToClient`/`inWayFromClient` are in transit — not yet sellable,
-      don't count them as cover. Both endpoints are 1 req/min — pace with wb_fetch_all.
+      don't count them as cover. Sales are 1 req/min, the stocks report 3 req/min —
+      pace with wb_fetch_all.
     common_mistakes:
-      - Counting quantityFull or in-transit units as available cover.
+      - Counting in-transit units as available cover.
       - Using too short a sales window — ADS gets noisy under ~14 days.
 
   - name: abc_analysis

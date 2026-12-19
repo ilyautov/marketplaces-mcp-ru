@@ -97,18 +97,26 @@ async def wb_get_sales(date_from: str, flag: int = 0) -> str:
     annotations={"title": "WB current stocks", "readOnlyHint": True,
                  "openWorldHint": True},
 )
-async def wb_get_stocks(date_from: str = "2020-01-01") -> str:
-    """Get the current Wildberries stock snapshot (Statistics API, 1 req/min).
+async def wb_get_stocks(nm_ids: Optional[list[int]] = None, limit: int = 250000,
+                        offset: int = 0) -> str:
+    """Get current stocks on WB warehouses (Analytics API, 3 req/min).
 
-    Stocks have no history — this is a point-in-time snapshot. Use an early
-    date_from to get the full current set.
+    Replaces the retired Statistics /api/v1/supplier/stocks. One row per size
+    per warehouse; data refreshes every 30 minutes. This is a point-in-time
+    snapshot with no history.
 
     Args:
-        date_from: RFC3339 date; default "2020-01-01" returns everything in stock now.
-    Returns JSON: {"ok": true, "data": [ stock rows ]} with quantity, warehouseName, nmId.
+        nm_ids: optional list of nmIDs to filter by; omit for all products.
+        limit: rows per page (<=250000).
+        offset: pagination offset.
+    Returns JSON: {"ok": true, "data": {"data": {"items": [ rows ]}}} — each row has
+    nmId, chrtId, warehouseName, quantity, inWayToClient, inWayFromClient.
     """
-    spec = catalog.get("wb_stats_stocks")
-    return _j(await client.call_spec(spec, query={"dateFrom": date_from}))
+    body: dict = {"limit": min(limit, 250000), "offset": offset}
+    if nm_ids:
+        body["nmIds"] = nm_ids
+    spec = catalog.get("wb_post_api_analytics_stocks_report_wb_warehouses")
+    return _j(await client.call_spec(spec, json_body=body))
 
 
 @mcp.tool(
