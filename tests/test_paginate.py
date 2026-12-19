@@ -91,3 +91,36 @@ def test_page_style_nonnumeric_page_count_does_not_crash():
     out = asyncio.run(fetch_all(_FakeClient(responder), spec, limit=100))
     assert out["ok"] is True
     assert out["total_fetched"] == 2
+
+
+def _rrdid_spec():
+    return EndpointSpec(operation_id="op", method="POST", host="h", path="/x",
+                        pagination="rrdid")
+
+
+def test_rrdid_walks_from_zero_by_last_row_id():
+    """WB finance detailed report: body rrdId starts at 0, then the rrdId of the
+    last row; an empty page (HTTP 204) ends the walk."""
+    rows = [{"rrdId": i} for i in range(1, 8)]
+    seen = []
+
+    def responder(loc):
+        seen.append(loc["rrdId"])
+        start = loc["rrdId"]
+        page = [r for r in rows if r["rrdId"] > start][:3]
+        return page or None
+
+    out = asyncio.run(fetch_all(_FakeClient(responder), _rrdid_spec(), limit=3))
+    assert out["ok"] is True
+    assert out["total_fetched"] == 7
+    assert out["truncated"] is False
+    assert seen == [0, 3, 6, 7]
+
+
+def test_rrdid_stops_when_cursor_repeats():
+    def responder(loc):
+        return [{"rrdId": 5}]
+
+    out = asyncio.run(fetch_all(_FakeClient(responder), _rrdid_spec(), limit=1))
+    assert out["ok"] is True
+    assert out["pages_fetched"] == 2

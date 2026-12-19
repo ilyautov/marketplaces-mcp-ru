@@ -10,6 +10,8 @@ Supported styles (EndpointSpec.pagination):
 - cursor          : Ozon v4/v5 — top-level "cursor" token + "total"
 - page            : body page/page_size, response result.page_count
 - lastchangedate  : WB statistics — query dateFrom = last row's lastChangeDate
+- rrdid           : WB finance sales reports — rrdId = last row's rrdId (body
+                    for POST), starting from 0; stops on an empty page / 204
 - page_query      : Avito — query page=1,2,3… (page size left to the caller /
                     server default); stops on the first empty page
 - page_token      : Yandex Market — query pageToken (even on POST), response
@@ -81,6 +83,7 @@ async def fetch_all(
     query = dict(base_query or {})
     body = dict(base_body or {})
     seen_cursor: Optional[str] = None
+    rrd_cursor: Optional[int] = None
     next_tokens: set[str] = set()
     # WB treats ID lookup as a separate, single-request mode. Do not add limit
     # or next to a query using either spelling of the campaign ID filter.
@@ -108,6 +111,9 @@ async def fetch_all(
         elif style == "page":
             body.setdefault("page_size", limit)
             body["page"] = pages + 1
+        elif style == "rrdid":
+            loc.setdefault("limit", limit)
+            loc["rrdId"] = rrd_cursor if rrd_cursor is not None else loc.get("rrdId", 0)
         elif style == "page_query":
             query["page"] = pages + 1
         elif style == "page_token":
@@ -184,6 +190,12 @@ async def fetch_all(
                 return _result(items, pages, truncated=False)
             seen_cursor = lcd
             query["dateFrom"] = lcd
+        elif style == "rrdid":
+            last = page_items[-1]
+            rrd = _to_int(last.get("rrdId")) if isinstance(last, dict) else None
+            if rrd is None or rrd == rrd_cursor:
+                return _result(items, pages, truncated=False)
+            rrd_cursor = rrd
         elif style == "page_query":
             has_more = _dig(data, "hasMore")
             if has_more is False:
