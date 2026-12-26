@@ -3,6 +3,24 @@
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [SemVer](https://semver.org/lang/ru/).
 
+## [Unreleased]
+
+## [0.10.0] — 2026-12-26
+
+- Для остатков нужен доступ к аналитике WB. Теперь строки находятся в `data.data.items`.
+- Если курсор финансового отчёта пропал или повторился, `wb_fetch_all` исключает проблемную страницу и возвращает `truncated: true`.
+
+- WB: `wb_get_stocks` читает остатки через `POST /api/analytics/v1/stocks-report/wb-warehouses`.
+  Старый `GET /api/v1/supplier/stocks` WB отключил, он отвечает 404. Параметр `date_from`
+  убран, вместо него `nm_ids`, `limit` и `offset`. Сценарии `stock_health` и
+  `reorder_planner` переведены на новый метод.
+- WB: `wb_stats_stocks`, `wb_stats_incomes` и `wb_report_realization` помечены DEPRECATED:
+  WB отключил эти методы. Финансовый отчёт — `wb_post_api_finance_sales_reports_detailed`.
+- WB: у методов `sales-reports/list`, `sales-reports/detailed` и `stocks-report/wb-warehouses`
+  появились лимиты, параметры тела, ссылки на документацию и ключевые слова для поиска.
+- `wb_fetch_all` обходит детализацию отчёта реализации по курсору `rrdId` (новый стиль
+  пагинации `rrdid`).
+
 ## [0.9.0] — 2026-12-16
 
 - Для HTTP вне loopback теперь обязателен `MCP_HTTP_ALLOWED_HOSTS`. Если клиент передаёт

@@ -189,16 +189,11 @@ endpoints:
   scope: statistics
   safety: read
   rate_limit: 1 req/min
-  summary: Current stock snapshot (no history). Use an early dateFrom for the full
-    set.
+  summary: 'DEPRECATED: WB retired this method, it returns 404 "This method is deprecated"
+    (release note 494). Use wb_post_api_analytics_stocks_report_wb_warehouses.'
   params:
     query: dateFrom (RFC3339)
   doc: https://dev.wildberries.ru/en/openapi/reports
-  keywords:
-  - остатки
-  - склад
-  - сток
-  - наличие
   pagination: lastchangedate
 - operation_id: wb_stats_incomes
   section: statistics
@@ -209,14 +204,11 @@ endpoints:
   safety: read
   pagination: lastchangedate
   rate_limit: 1 req/min
-  summary: Incoming supplies (поставки) since dateFrom.
+  summary: 'DEPRECATED: WB retired this method, it returns 404. FBW supplies are
+    listed by wb_post_api_supplies.'
   params:
     query: dateFrom (RFC3339)
   doc: https://dev.wildberries.ru/en/openapi/reports
-  keywords:
-  - поставки
-  - приёмка
-  - приход
 - operation_id: wb_report_realization
   section: statistics
   method: GET
@@ -226,15 +218,11 @@ endpoints:
   safety: read
   pagination: rrdid
   rate_limit: 1 req/min
-  summary: Realization report (financial line items) for a period. Cursor via rrdid.
+  summary: 'DEPRECATED: WB retired reportDetailByPeriod, it returns 404. Use
+    wb_post_api_finance_sales_reports_detailed (same report, cursor via rrdId).'
   params:
     query: dateFrom, dateTo, limit<=100000, rrdid
   doc: https://dev.wildberries.ru/en/openapi/financial-reports-and-accounting
-  keywords:
-  - реализация
-  - финотчёт
-  - отчёт о реализации
-  - детализация
 - operation_id: wb_analytics_funnel
   section: analytics
   method: POST
@@ -2718,8 +2706,18 @@ endpoints:
   path: /api/analytics/v1/stocks-report/wb-warehouses
   scope: analytics
   safety: read
-  summary: Остатки на складах WB
-  doc: ''
+  rate_limit: 3 req/min
+  summary: Текущие остатки на складах WB, строка на размер на склад (nmId, chrtId,
+    warehouseName, quantity, inWayToClient, inWayFromClient). Обновляются раз в 30 минут.
+    Замена /api/v1/supplier/stocks.
+  params:
+    body: '{nmIds[], chrtIds[], limit<=250000, offset}'
+  doc: https://dev.wildberries.ru/en/openapi/analytics
+  keywords:
+  - остатки
+  - склад
+  - сток
+  - наличие
   items_path: data.items
   pagination: offset
 - operation_id: wb_post_api_stocks_report_products_groups
@@ -3000,9 +2998,15 @@ endpoints:
   path: /api/finance/v1/sales-reports/list
   scope: finance
   safety: read
-  summary: Список отчётов реализации
-  doc: ''
+  rate_limit: 1 req/min
+  summary: Список отчётов реализации (weekly или daily) за период. Данные с 29.01.2024.
+  params:
+    body: '{dateFrom, dateTo, limit, offset, period: weekly|daily}'
+  doc: https://dev.wildberries.ru/openapi/financial-reports-and-accounting
   pagination: offset
+  keywords:
+  - отчёты реализации
+  - финансовые отчёты
 - operation_id: wb_post_api_finance_sales_reports_detailed_reportid
   section: Финансовые отчёты
   method: POST
@@ -3020,9 +3024,19 @@ endpoints:
   path: /api/finance/v1/sales-reports/detailed
   scope: finance
   safety: read
-  summary: Детализации к отчётам реализации за период
-  doc: ''
-  pagination: none
+  rate_limit: 1 req/min
+  summary: Детализация отчётов реализации за период — строки финотчёта (продажи, возвраты,
+    логистика, удержания, к перечислению). Замена reportDetailByPeriod. Курсор rrdId
+    (с 0, далее rrdId последней строки), конец — пустой ответ 204.
+  params:
+    body: '{dateFrom, dateTo, limit<=100000, rrdId, period: weekly|daily, fields[]}'
+  doc: https://dev.wildberries.ru/openapi/financial-reports-and-accounting
+  pagination: rrdid
+  keywords:
+  - реализация
+  - финотчёт
+  - отчёт о реализации
+  - детализация
 - operation_id: wb_post_api_finance_acquiring_list
   section: Финансовые отчёты
   method: POST

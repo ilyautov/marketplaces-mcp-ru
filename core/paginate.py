@@ -10,6 +10,8 @@ Supported styles (EndpointSpec.pagination):
 - cursor          : Ozon v4/v5 — top-level "cursor" token + "total"
 - page            : body page/page_size, response result.page_count
 - lastchangedate  : WB statistics — query dateFrom = last row's lastChangeDate
+- rrdid           : WB finance sales reports — rrdId = last row's rrdId (body
+                    for POST), starting from 0; stops on an empty page / 204
 - page_query      : Avito — query page=1,2,3… (page size left to the caller /
                     server default); stops on the first empty page
 - page_token      : Yandex Market — query pageToken (even on POST), response
@@ -81,6 +83,7 @@ async def fetch_all(
     query = dict(base_query or {})
     body = dict(base_body or {})
     seen_cursor: Optional[str] = None
+    rrd_seen: set[int] = set()
     next_tokens: set[str] = set()
     # WB treats ID lookup as a separate, single-request mode. Do not add limit
     # or next to a query using either spelling of the campaign ID filter.
@@ -108,6 +111,12 @@ async def fetch_all(
         elif style == "page":
             body.setdefault("page_size", limit)
             body["page"] = pages + 1
+        elif style == "rrdid":
+            loc.setdefault("limit", limit)
+            loc.setdefault("rrdId", 0)
+            initial_rrd = _to_int(loc["rrdId"])
+            if initial_rrd is not None:
+                rrd_seen.add(initial_rrd)
         elif style == "page_query":
             query["page"] = pages + 1
         elif style == "page_token":
@@ -144,6 +153,13 @@ async def fetch_all(
             continue
         if page_items is None and isinstance(data, list):
             page_items = data
+        if style == "rrdid" and page_items:
+            # Validate before appending so a repeated page cannot inflate totals.
+            last = page_items[-1] if isinstance(page_items, list) else None
+            rrd = _to_int(last.get("rrdId")) if isinstance(last, dict) else None
+            if rrd is None or rrd in rrd_seen:
+                return _result(items, pages + 1, truncated=True)
+            loc["rrdId"] = rrd
         page_items = page_items or []
         items.extend(page_items)
         pages += 1
@@ -154,6 +170,8 @@ async def fetch_all(
         if not page_items:
             return _result(items, pages, truncated=False)
 
+        if style == "rrdid":
+            continue  # already advanced before appending
         # advance cursor per style
         if style == "offset":
             # Do NOT stop on a "short" page: servers silently cap page size
