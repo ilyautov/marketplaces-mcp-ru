@@ -1,8 +1,4 @@
 default_host: api-performance.ozon.ru
-_note: 'Ozon Performance (advertising) API. AUTH: OAuth2 client_credentials — POST
-  /api/client/token {client_id,client_secret,grant_type:client_credentials} -> Bearer.
-  SEPARATE creds from seller Client-Id/Api-Key. NOT wired/live-tested yet: needs a
-  perf ServiceConfig with token-fetch. Catalog only.'
 endpoints:
 - operation_id: ozonperf_get_api_client_campaign
   section: Campaign
@@ -37,7 +33,7 @@ endpoints:
   host: api-performance.ozon.ru
   scope: perf
   path: /api/client/min/sku
-  safety: write
+  safety: read
   summary: Минимальная ставка для товаров по SKU
   doc: ''
 - operation_id: ozonperf_get_api_client_products_with_bonuses
@@ -202,15 +198,6 @@ endpoints:
   safety: write
   summary: Создать кампанию с оплатой за клики
   doc: ''
-- operation_id: ozonperf_post_external_api_dynamic_budget
-  section: Ad
-  method: POST
-  host: api-performance.ozon.ru
-  scope: perf
-  path: /external/api/dynamic_budget
-  safety: write
-  summary: Рассчитать минимальный бюджет кампании
-  doc: ''
 - operation_id: ozonperf_post_api_client_campaign_campaignid_activate
   section: Ad
   method: POST
@@ -229,6 +216,15 @@ endpoints:
   safety: write
   summary: Выключить кампанию
   doc: ''
+- operation_id: ozonperf_patch_api_client_campaign_campaignid
+  section: Ad
+  method: PATCH
+  host: api-performance.ozon.ru
+  scope: perf
+  path: /api/client/campaign/{campaignId}
+  safety: write
+  summary: Изменить параметры рекламной кампании
+  doc: https://docs.ozon.ru/api/performance/
 - operation_id: ozonperf_post_api_client_campaign_campaignid_products
   section: Product
   method: POST
@@ -283,24 +279,6 @@ endpoints:
   safety: read
   summary: Список товаров в продвижении в оплате за заказ
   doc: ''
-- operation_id: ozonperf_post_api_client_search_promo_bids_recommendation
-  section: Search-Promo
-  method: POST
-  host: api-performance.ozon.ru
-  scope: perf
-  path: /api/client/search_promo/bids/recommendation
-  safety: write
-  summary: Рекомендованные ставки для товаров
-  doc: ''
-- operation_id: ozonperf_post_api_client_campaign_search_promo_bids_set
-  section: Search-Promo
-  method: POST
-  host: api-performance.ozon.ru
-  scope: perf
-  path: /api/client/campaign/search_promo/v2/bids/set
-  safety: write
-  summary: Установить ставку на товар
-  doc: ''
 - operation_id: ozonperf_post_api_client_search_promo_get_cpo_min_bids
   section: Search-Promo
   method: POST
@@ -343,7 +321,7 @@ endpoints:
   host: api-performance.ozon.ru
   scope: perf
   path: /api/client/campaign/all_sku_promo/activate
-  safety: read
+  safety: write
   summary: Включить продвижение в оплате за заказ — все товары
   doc: ''
 - operation_id: ozonperf_get_api_client_campaign_all_sku_promo_deactivate
@@ -352,7 +330,7 @@ endpoints:
   host: api-performance.ozon.ru
   scope: perf
   path: /api/client/campaign/all_sku_promo/deactivate
-  safety: read
+  safety: write
   summary: Выключить продвижение в оплате за заказ — все товары
   doc: ''
 - operation_id: ozonperf_post_api_client_campaign_search_promo_carrots_enabl
@@ -409,3 +387,27 @@ endpoints:
   safety: read
   summary: Метка организации для внешних рекламных кампаний
   doc: ''
+- operation_id: ozonperf_post_api_client_statistics_products_sku
+  section: Statistics
+  method: POST
+  host: api-performance.ozon.ru
+  scope: perf
+  path: /api/client/statistics/products/sku
+  safety: read
+  summary: Статистика по товарам в оплате за клик без расхода лимита. Начало периода
+    не раньше вчерашнего дня.
+  doc: https://docs.ozon.ru/api/performance/
+  params:
+    body: campaignIds[], dateFrom, dateTo (YYYY-MM-DD)
+  items_path: rows
+- operation_id: ozonperf_get_api_client_campaign_all_sku_promo_set_bid
+  section: Campaign
+  method: GET
+  host: api-performance.ozon.ru
+  scope: perf
+  path: /api/client/campaign/all_sku_promo/set_bid
+  safety: write
+  summary: Изменить ставку для всех товаров в оплате за заказ.
+  doc: https://docs.ozon.ru/api/performance/
+  params:
+    query: bid (5, 7, 9)

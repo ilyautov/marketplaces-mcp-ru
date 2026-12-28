@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>API Яндекс Маркета для продавцов: Api-Key, методы и ошибки</title>
-<meta name="description" content="Как получить Api-Key в кабинете партнёра Яндекс Маркета, что умеет Partner API, карта из 165 методов по темам: заказы, отчёты, поставки, товары, цены, отзывы и индекс качества.">
+<meta name="description" content="Как получить Api-Key в кабинете партнёра Яндекс Маркета, что умеет Partner API, карта из 162 методов по темам: заказы, отчёты, поставки, товары, цены, отзывы и индекс качества.">
 <meta property="og:title" content="API Яндекс Маркета для продавцов: Api-Key, методы и ошибки">
-<meta property="og:description" content="Как получить Api-Key в кабинете партнёра Яндекс Маркета, что умеет Partner API, карта из 165 методов по темам: заказы, отчёты, поставки, товары, цены, отзывы и индекс качества.">
+<meta property="og:description" content="Как получить Api-Key в кабинете партнёра Яндекс Маркета, что умеет Partner API, карта из 162 методов по темам: заказы, отчёты, поставки, товары, цены, отзывы и индекс качества.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://marketplaces-mcp-ru.aifrontier.tech/yandex-market-api.html">
 <meta property="og:image" content="https://marketplaces-mcp-ru.aifrontier.tech/assets/social-preview.png">
@@ -63,7 +63,7 @@
       "name": "Сколько методов Яндекс Маркета поддерживает marketplaces-mcp-ru?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "165, собранных из официального OpenAPI-документа: заказы, отчёты, поставки, товары, цены, отзывы, чаты и индекс качества. Живой прогон на реальных кабинетах пока не делался, поэтому неточности в именах полей возможны."
+        "text": "162, собранных из официального OpenAPI-документа: заказы, отчёты, поставки, товары, цены, отзывы, чаты и индекс качества. Живой прогон на реальных кабинетах пока не делался, поэтому неточности в именах полей возможны."
       }
     },
     {
@@ -160,20 +160,20 @@
         <p>В каждом разделе указано, сколько методов читают данные, меняют их или выполняют необратимые действия.</p>
       </div>
       <table class="mtable themes">
-        <caption>Partner API, 165 методов</caption>
+        <caption>Partner API, 162 методов</caption>
         <thead><tr><th scope="col">Раздел</th><th scope="col" class="num">Всего</th><th scope="col" class="num">Чтение</th><th scope="col" class="num">Запись</th><th scope="col" class="num">Необратимые</th></tr></thead>
         <tbody>
-        <tr><th scope="row">Заказы, возвраты и невыкупы</th><td class="num" data-label="Всего">38</td><td class="num" data-label="Чтение">19</td><td class="num" data-label="Запись">19</td><td class="num" data-label="Необратимые">0</td></tr>
-        <tr><th scope="row">Отчёты</th><td class="num" data-label="Всего">27</td><td class="num" data-label="Чтение">27</td><td class="num" data-label="Запись">0</td><td class="num" data-label="Необратимые">0</td></tr>
-        <tr><th scope="row">Товары и карточки</th><td class="num" data-label="Всего">22</td><td class="num" data-label="Чтение">11</td><td class="num" data-label="Запись">8</td><td class="num" data-label="Необратимые">3</td></tr>
-        <tr><th scope="row">Отгрузки, поставки и склады</th><td class="num" data-label="Всего">21</td><td class="num" data-label="Чтение">15</td><td class="num" data-label="Запись">6</td><td class="num" data-label="Необратимые">0</td></tr>
+        <tr><th scope="row">Заказы, возвраты и невыкупы</th><td class="num" data-label="Всего">34</td><td class="num" data-label="Чтение">17</td><td class="num" data-label="Запись">17</td><td class="num" data-label="Необратимые">0</td></tr>
+        <tr><th scope="row">Товары и карточки</th><td class="num" data-label="Всего">28</td><td class="num" data-label="Чтение">14</td><td class="num" data-label="Запись">10</td><td class="num" data-label="Необратимые">4</td></tr>
+        <tr><th scope="row">Отчёты</th><td class="num" data-label="Всего">25</td><td class="num" data-label="Чтение">25</td><td class="num" data-label="Запись">0</td><td class="num" data-label="Необратимые">0</td></tr>
+        <tr><th scope="row">Отгрузки, поставки и склады</th><td class="num" data-label="Всего">19</td><td class="num" data-label="Чтение">14</td><td class="num" data-label="Запись">5</td><td class="num" data-label="Необратимые">0</td></tr>
         <tr><th scope="row">Отзывы, вопросы и чаты</th><td class="num" data-label="Всего">18</td><td class="num" data-label="Чтение">11</td><td class="num" data-label="Запись">6</td><td class="num" data-label="Необратимые">1</td></tr>
         <tr><th scope="row">Самовывоз и регионы доставки</th><td class="num" data-label="Всего">15</td><td class="num" data-label="Чтение">10</td><td class="num" data-label="Запись">3</td><td class="num" data-label="Необратимые">2</td></tr>
-        <tr><th scope="row">Цены, тарифы и карантин</th><td class="num" data-label="Всего">10</td><td class="num" data-label="Чтение">6</td><td class="num" data-label="Запись">4</td><td class="num" data-label="Необратимые">0</td></tr>
+        <tr><th scope="row">Цены, тарифы и карантин</th><td class="num" data-label="Всего">9</td><td class="num" data-label="Чтение">5</td><td class="num" data-label="Запись">4</td><td class="num" data-label="Необратимые">0</td></tr>
         <tr><th scope="row">Продвижение и реклама</th><td class="num" data-label="Всего">8</td><td class="num" data-label="Чтение">4</td><td class="num" data-label="Запись">3</td><td class="num" data-label="Необратимые">1</td></tr>
         <tr><th scope="row">Кабинет и служебное</th><td class="num" data-label="Всего">6</td><td class="num" data-label="Чтение">6</td><td class="num" data-label="Запись">0</td><td class="num" data-label="Необратимые">0</td></tr>
         </tbody>
-        <tfoot><tr><th scope="row">Итого</th><td class="num" data-label="Всего">165</td><td class="num" data-label="Чтение">109</td><td class="num" data-label="Запись">49</td><td class="num" data-label="Необратимые">7</td></tr></tfoot>
+        <tfoot><tr><th scope="row">Итого</th><td class="num" data-label="Всего">162</td><td class="num" data-label="Чтение">106</td><td class="num" data-label="Запись">48</td><td class="num" data-label="Необратимые">8</td></tr></tfoot>
       </table>
       <p class="reference">Таблицы собраны из каталога коннектора. Часть методов импортирована из спецификаций и не проверена на реальных кабинетах. Перед вызовом сверьте версию, путь и тип запроса с <a href="https://yandex.ru/dev/market/partner-api/doc/ru/">документацией площадки на yandex.ru/dev/market/partner-api</a>.</p>
     </div>
@@ -232,7 +232,7 @@
       <div>
         <details><summary><h3>Как получить API-ключ Яндекс Маркета?</h3></summary><p>partner.market.yandex.ru, раздел Настройки, пункт Доступ к API. Ключ уходит в заголовок Api-Key, хост api.partner.market.yandex.ru.</p></details>
         <details><summary><h3>Почему Partner API возвращает пустой ответ?</h3></summary><p>Чаще всего перепутаны идентификатор бизнеса и номер кампании. Часть методов адресуется бизнесом, часть кампанией, и подстановка одного вместо другого даёт не ошибку доступа, а корректный пустой ответ.</p></details>
-        <details><summary><h3>Сколько методов Яндекс Маркета поддерживает marketplaces-mcp-ru?</h3></summary><p>165, собранных из официального OpenAPI-документа: заказы, отчёты, поставки, товары, цены, отзывы, чаты и индекс качества. Живой прогон на реальных кабинетах пока не делался, поэтому неточности в именах полей возможны.</p></details>
+        <details><summary><h3>Сколько методов Яндекс Маркета поддерживает marketplaces-mcp-ru?</h3></summary><p>162, собранных из официального OpenAPI-документа: заказы, отчёты, поставки, товары, цены, отзывы, чаты и индекс качества. Живой прогон на реальных кабинетах пока не делался, поэтому неточности в именах полей возможны.</p></details>
         <details><summary><h3>Можно поставить только Яндекс Маркет, без остальных маркетплейсов?</h3></summary><p>Да, для этого есть отдельный пакет yandex-market-mcp-ru: он поднимает один сервер Яндекс Маркет, без остальных площадок. Внутри тот же код и тот же каталог, что в marketplaces-mcp-ru, они приходят зависимостью. Строка установки лежит в его репозитории.</p></details>
       </div>
     </div>

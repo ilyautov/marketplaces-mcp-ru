@@ -105,13 +105,13 @@ The catalog is built schema-driven from the official OpenAPI specs:
 
 | Catalog | File | Methods | Sections |
 |---|---|---:|---|
-| Wildberries | `wb_mcp/endpoints.yaml` | 307 | 70 |
-| Ozon Seller | `ozon_mcp/endpoints.yaml` | 491 | 66 |
+| Wildberries | `wb_mcp/endpoints.yaml` | 335 | 73 |
+| Ozon Seller | `ozon_mcp/endpoints.yaml` | 458 | 64 |
 | Ozon Performance (ads) | `ozon_mcp/perf_endpoints.yaml` | 45 | 6 |
-| Yandex Market (Partner API) | `yandex_mcp/endpoints.yaml` | 165 | 29 |
+| Yandex Market (Partner API) | `yandex_mcp/endpoints.yaml` | 162 | 32 |
 | Avito (business API) | `avito_mcp/endpoints.yaml` | 64 | 8 |
 
-**1072 methods in total**, across four marketplaces and one ads API.
+**1064 methods in total**, across four marketplaces and one ads API.
 
 The core (sales, stock, prices, finance, reviews) is verified live; the rest is imported from specs, and `get_raw` reaches anything not yet in the catalog.
 

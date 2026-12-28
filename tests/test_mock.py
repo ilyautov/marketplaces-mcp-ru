@@ -63,7 +63,7 @@ def test_ozon_switched_off_methods_are_gone_and_replaced():
     dead = [
         "/v3/finance/transaction/list", "/v3/finance/transaction/totals",
         "/v3/posting/fbs/unfulfilled/list", "/v3/posting/fbs/list", "/v2/posting/fbo/list",
-        "/v2/posting/fbs/package-label", "/v2/posting/fbs/package-label/create",
+        "/v2/posting/fbs/package-label/create",
         "/v1/posting/fbs/package-label/create", "/v1/posting/fbs/package-label/get",
         "/v1/actions/candidates", "/v1/actions/products",
         "/v1/actions/products/activate", "/v1/actions/products/deactivate",
@@ -74,6 +74,8 @@ def test_ozon_switched_off_methods_are_gone_and_replaced():
         "ozon_fbs_unfulfilled_v4": "/v4/posting/fbs/unfulfilled/list",
         "ozon_fbs_package_label_create_v3": "/v3/posting/fbs/package-label/create",
         "ozon_fbs_package_label_get_v2": "/v2/posting/fbs/package-label/get",
+        # Direct PDF printing is documented separately from the asynchronous task.
+        "ozon_post_v2_posting_fbs_package_label": "/v2/posting/fbs/package-label",
         "ozon_finance_accrual_by_day": "/v1/finance/accrual/by-day",
         "ozon_reviews_list_v2": "/v2/review/list",
         "ozon_actions_products_v2": "/v2/actions/products",

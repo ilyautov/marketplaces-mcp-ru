@@ -54,36 +54,6 @@ endpoints:
   keywords:
   - campaign
   - settings
-- operation_id: ym_get_order
-  section: Заказы
-  method: GET
-  host: api.partner.market.yandex.ru
-  path: /v2/campaigns/{campaignId}/orders/{orderId}
-  scope: seller
-  safety: read
-  pagination: none
-  summary: Информация об одном заказе в магазине
-  doc: https://yandex.ru/dev/market/partner-api/doc/ru/reference/orders/getOrder
-  keywords:
-  - order
-- operation_id: ym_get_orders
-  section: Заказы
-  method: GET
-  host: api.partner.market.yandex.ru
-  path: /v2/campaigns/{campaignId}/orders
-  scope: seller
-  safety: read
-  pagination: page_token
-  summary: Информация о заказах в магазине
-  doc: https://yandex.ru/dev/market/partner-api/doc/ru/reference/orders/getOrders
-  items_path: orders
-  params:
-    query: orderIds, status, substatus, fromDate, toDate, supplierShipmentDateFrom,
-      supplierShipmentDateTo, updatedAtFrom, updatedAtTo, dispatchType, fake, hasCis,
-      onlyWaitingForCancellationApprove, onlyEstimatedDelivery, buyerType, page, pageSize,
-      pageToken, limit
-  keywords:
-  - orders
 - operation_id: ym_get_business_orders
   section: Заказы
   method: POST
@@ -92,12 +62,14 @@ endpoints:
   scope: seller
   safety: read
   pagination: page_token
-  summary: Информация о заказах в кабинете
+  summary: Заказы кабинета. Ограничьте campaignIds нужными магазинами. Дата окончания
+    не включается.
   doc: https://yandex.ru/dev/market/partner-api/doc/ru/reference/orders/getBusinessOrders
   items_path: orders
   params:
     query: pageToken, limit
-    body: GetBusinessOrdersRequest
+    body: orderIds[], externalOrderIds[], programTypes[], campaignIds[], statuses[], substatuses[],
+      dates, fake, waitingForCancellationApprove, sourcePlatforms[]
   keywords:
   - business
   - orders
@@ -167,23 +139,6 @@ endpoints:
   - update
   - order
   - statuses
-- operation_id: ym_set_order_shipment_boxes
-  section: Заказы
-  method: PUT
-  host: api.partner.market.yandex.ru
-  path: /v2/campaigns/{campaignId}/orders/{orderId}/delivery/shipments/{shipmentId}/boxes
-  scope: seller
-  safety: write
-  pagination: none
-  summary: Передача количества грузовых мест в заказе
-  doc: https://yandex.ru/dev/market/partner-api/doc/ru/reference/orders/setOrderShipmentBoxes
-  params:
-    body: SetOrderShipmentBoxesRequest
-  keywords:
-  - set
-  - order
-  - shipment
-  - boxes
 - operation_id: ym_accept_order_cancellation
   section: Заказы
   method: PUT
@@ -500,22 +455,6 @@ endpoints:
   items_path: result.items
   keywords:
   - return
-- operation_id: ym_set_return_decision
-  section: Заказы
-  method: POST
-  host: api.partner.market.yandex.ru
-  path: /v2/campaigns/{campaignId}/orders/{orderId}/returns/{returnId}/decision
-  scope: seller
-  safety: write
-  pagination: none
-  summary: Принятие или изменение решения по возврату
-  doc: https://yandex.ru/dev/market/partner-api/doc/ru/reference/returns/setReturnDecision
-  params:
-    body: SetReturnDecisionRequest
-  keywords:
-  - set
-  - return
-  - decision
 - operation_id: ym_submit_return_decision
   section: Заказы
   method: POST
@@ -866,7 +805,7 @@ endpoints:
   scope: seller
   safety: read
   pagination: page_token
-  summary: Информация о товарах в каталоге
+  summary: Карточки товаров и привязки. Копия изображения доступна по mediaFiles.pictures[].marketUrl.
   doc: https://yandex.ru/dev/market/partner-api/doc/ru/reference/business-offer-mappings/getOfferMappings
   items_path: result.offerMappings
   params:
@@ -883,7 +822,8 @@ endpoints:
   scope: seller
   safety: write
   pagination: none
-  summary: Добавление товаров в каталог и изменение информации о них
+  summary: Изменение карточек товаров. Не передавайте name, если название не меняется.
+    Пустое название отклоняет всю партию.
   doc: https://yandex.ru/dev/market/partner-api/doc/ru/reference/business-offer-mappings/updateOfferMappings
   items_path: results
   params:
@@ -944,52 +884,6 @@ endpoints:
   keywords:
   - offer
   - barcodes
-- operation_id: ym_update_business_prices
-  section: Цены
-  method: POST
-  host: api.partner.market.yandex.ru
-  path: /v2/businesses/{businessId}/offer-prices/updates
-  scope: seller
-  safety: write
-  pagination: none
-  summary: Установка цен на товары для всех магазинов
-  doc: https://yandex.ru/dev/market/partner-api/doc/ru/reference/prices/updateBusinessPrices
-  params:
-    body: UpdateBusinessPricesRequest
-  keywords:
-  - update
-  - business
-  - prices
-- operation_id: ym_update_prices
-  section: Цены
-  method: POST
-  host: api.partner.market.yandex.ru
-  path: /v2/campaigns/{campaignId}/offer-prices/updates
-  scope: seller
-  safety: write
-  pagination: none
-  summary: Установка цен на товары в конкретном магазине
-  doc: https://yandex.ru/dev/market/partner-api/doc/ru/reference/prices/updatePrices
-  params:
-    body: UpdatePricesRequest
-  keywords:
-  - update
-  - prices
-- operation_id: ym_get_prices
-  section: Цены
-  method: GET
-  host: api.partner.market.yandex.ru
-  path: /v2/campaigns/{campaignId}/offer-prices
-  scope: seller
-  safety: read
-  pagination: page_token
-  summary: Список цен
-  doc: https://yandex.ru/dev/market/partner-api/doc/ru/reference/prices/getPrices
-  items_path: result.offers
-  params:
-    query: pageToken, limit, archived
-  keywords:
-  - prices
 - operation_id: ym_get_prices_by_offer_ids
   section: Цены
   method: POST
@@ -1141,21 +1035,6 @@ endpoints:
   - delete
   - hidden
   - offers
-- operation_id: ym_update_stocks
-  section: Товары
-  method: PUT
-  host: api.partner.market.yandex.ru
-  path: /v2/campaigns/{campaignId}/offers/stocks
-  scope: seller
-  safety: write
-  pagination: none
-  summary: Передача информации об остатках
-  doc: https://yandex.ru/dev/market/partner-api/doc/ru/reference/stocks/updateStocks
-  params:
-    body: UpdateStocksRequest
-  keywords:
-  - update
-  - stocks
 - operation_id: ym_get_stocks
   section: Товары
   method: POST
@@ -1172,23 +1051,6 @@ endpoints:
     body: GetWarehouseStocksRequest
   keywords:
   - stocks
-- operation_id: ym_update_stocks_on_partner_warehouses
-  section: Товары
-  method: POST
-  host: api.partner.market.yandex.ru
-  path: /v3/businesses/{businessId}/offers/stocks/update
-  scope: seller
-  safety: write
-  pagination: none
-  summary: Передача информации об остатках
-  doc: https://yandex.ru/dev/market/partner-api/doc/ru/reference/stocks/updateStocksOnPartnerWarehouses
-  params:
-    body: UpdateStocksOnWarehousesRequest
-  keywords:
-  - update
-  - stocks
-  - partner
-  - warehouses
 - operation_id: ym_get_stocks_on_partner_warehouses
   section: Товары
   method: POST
@@ -1287,21 +1149,6 @@ endpoints:
   keywords:
   - goods
   - stats
-- operation_id: ym_get_report_info
-  section: Отчёты
-  method: GET
-  host: api.partner.market.yandex.ru
-  path: /v2/reports/info/{reportId}
-  scope: seller
-  safety: read
-  pagination: none
-  summary: Получение заданного отчета или документа
-  doc: https://yandex.ru/dev/market/partner-api/doc/ru/reference/reports/getReportInfo
-  params:
-    query: sourceType
-  keywords:
-  - report
-  - info
 - operation_id: ym_generate_united_netting_report
   section: Отчёты
   method: POST
@@ -1489,23 +1336,6 @@ endpoints:
   - goods
   - prices
   - report
-- operation_id: ym_generate_goods_turnover_report
-  section: Отчёты
-  method: POST
-  host: api.partner.market.yandex.ru
-  path: /v2/reports/goods-turnover/generate
-  scope: seller
-  safety: read
-  pagination: none
-  summary: Отчет по оборачиваемости
-  doc: https://yandex.ru/dev/market/partner-api/doc/ru/reference/reports/generateGoodsTurnoverReport
-  params:
-    query: format
-    body: GenerateGoodsTurnoverRequest
-  keywords:
-  - goods
-  - turnover
-  - report
 - operation_id: ym_generate_boost_consolidated_report
   section: Отчёты
   method: POST
@@ -1657,23 +1487,6 @@ endpoints:
   keywords:
   - jewelry
   - fiscal
-  - report
-- operation_id: ym_generate_sales_geography_report
-  section: Отчёты
-  method: POST
-  host: api.partner.market.yandex.ru
-  path: /v2/reports/sales-geography/generate
-  scope: seller
-  safety: read
-  pagination: none
-  summary: Отчет по географии продаж
-  doc: https://yandex.ru/dev/market/partner-api/doc/ru/reference/reports/generateSalesGeographyReport
-  params:
-    query: format
-    body: GenerateSalesGeographyRequest
-  keywords:
-  - sales
-  - geography
   - report
 - operation_id: ym_generate_key_indicators_report
   section: Отчёты
@@ -2172,18 +1985,6 @@ endpoints:
   keywords:
   - bids
   - recommendations
-- operation_id: ym_get_warehouses
-  section: Склады
-  method: GET
-  host: api.partner.market.yandex.ru
-  path: /v2/businesses/{businessId}/warehouses
-  scope: seller
-  safety: read
-  pagination: none
-  summary: Список складов и групп складов
-  doc: https://yandex.ru/dev/market/partner-api/doc/ru/reference/warehouses/getWarehouses
-  keywords:
-  - warehouses
 - operation_id: ym_get_paged_warehouses
   section: Склады
   method: POST
@@ -2234,22 +2035,6 @@ endpoints:
   keywords:
   - fulfillment
   - warehouses
-- operation_id: ym_update_warehouse_status
-  section: Склады
-  method: POST
-  host: api.partner.market.yandex.ru
-  path: /v2/campaigns/{campaignId}/warehouse/status
-  scope: seller
-  safety: write
-  pagination: none
-  summary: Изменение статуса склада
-  doc: https://yandex.ru/dev/market/partner-api/doc/ru/reference/warehouses/updateWarehouseStatus
-  params:
-    body: UpdateWarehouseStatusRequest
-  keywords:
-  - update
-  - warehouse
-  - status
 - operation_id: ym_update_warehouse_model_status
   section: Склады
   method: POST
@@ -2462,24 +2247,6 @@ endpoints:
   keywords:
   - categories
   - tree
-- operation_id: ym_get_categories_max_sale_quantum
-  section: Категории
-  method: POST
-  host: api.partner.market.yandex.ru
-  path: /v2/categories/max-sale-quantum
-  scope: seller
-  safety: read
-  pagination: none
-  summary: Лимит на установку кванта продажи и минимального количества товаров в заказе
-  doc: https://yandex.ru/dev/market/partner-api/doc/ru/reference/categories/getCategoriesMaxSaleQuantum
-  items_path: results
-  params:
-    body: GetCategoriesMaxSaleQuantumRequest
-  keywords:
-  - categories
-  - max
-  - sale
-  - quantum
 - operation_id: ym_get_quality_ratings
   section: Рейтинг и индекс качества
   method: POST
@@ -2658,3 +2425,165 @@ endpoints:
     body: GetOperationsRequest
   keywords:
   - operations
+- operation_id: ym_create_documents
+  section: Документы на товары
+  method: POST
+  host: api.partner.market.yandex.ru
+  path: /v1/businesses/{businessId}/offers/documents/create
+  scope: seller
+  safety: write
+  pagination: none
+  summary: Создание документов
+  doc: https://yandex.ru/dev/market/partner-api/doc/ru/reference/documents/createDocuments
+  params:
+    body: documents[]
+  items_path: result.documents
+- operation_id: ym_update_documents
+  section: Документы на товары
+  method: POST
+  host: api.partner.market.yandex.ru
+  path: /v1/businesses/{businessId}/offers/documents/update
+  scope: seller
+  safety: write
+  pagination: none
+  summary: Обновление документов
+  doc: https://yandex.ru/dev/market/partner-api/doc/ru/reference/documents/updateDocuments
+  params:
+    body: documents[]
+  items_path: result.errors
+- operation_id: ym_delete_documents
+  section: Документы на товары
+  method: POST
+  host: api.partner.market.yandex.ru
+  path: /v1/businesses/{businessId}/offers/documents/delete
+  scope: seller
+  safety: destructive
+  pagination: none
+  summary: Удаление документов
+  doc: https://yandex.ru/dev/market/partner-api/doc/ru/reference/documents/deleteDocuments
+  params:
+    body: documentIds[]
+- operation_id: ym_get_documents
+  section: Документы на товары
+  method: POST
+  host: api.partner.market.yandex.ru
+  path: /v1/businesses/{businessId}/offers/documents
+  scope: seller
+  safety: read
+  pagination: page_token
+  summary: Получение документов
+  doc: https://yandex.ru/dev/market/partner-api/doc/ru/reference/documents/getDocuments
+  params:
+    query: pageToken, limit
+    body: documentIds[], documentNumbers[], documentTypes[], documentStatuses[]
+  items_path: result.documents
+- operation_id: ym_update_offer_prices
+  section: Цены
+  method: POST
+  host: api.partner.market.yandex.ru
+  path: /v3/businesses/{businessId}/offer-prices/update
+  scope: seller
+  safety: write
+  pagination: none
+  summary: Цены магазина или кабинета. Без campaignId изменяется общая цена. Проверяйте
+    result.rejectedOffers и перечитайте цены.
+  doc: https://yandex.ru/dev/market/partner-api/doc/ru/reference/prices/updateOfferPrices
+  params:
+    body: 'offers[]: offerId, campaignId (omit for all shops), price {value,currencyId,discountBase}'
+  items_path: result.rejectedOffers
+- operation_id: ym_update_offer_stocks
+  section: Остатки
+  method: POST
+  host: api.partner.market.yandex.ru
+  path: /v4/businesses/{businessId}/offers/stocks/update
+  scope: seller
+  safety: write
+  pagination: none
+  summary: Остатки складов и групп. Возможен частичный приём. Проверяйте result.rejectedOffers
+    и перечитайте остатки.
+  doc: https://yandex.ru/dev/market/partner-api/doc/ru/reference/stocks/updateOfferStocks
+  params:
+    body: 'offers[]: offerId, campaignId, partnerWarehouseId, count, updatedAt'
+  items_path: result.rejectedOffers
+- operation_id: ym_get_business_report_info
+  section: Отчёты
+  method: POST
+  host: api.partner.market.yandex.ru
+  path: /v3/businesses/{businessId}/reports/info
+  scope: seller
+  safety: read
+  pagination: none
+  summary: Статус и ссылки для 1–20 отчётов. По reportId проверяйте error или report.status,
+    subStatus и file. Ссылка действует 60 минут.
+  doc: https://yandex.ru/dev/market/partner-api/doc/ru/reference/reports/getBusinessReportInfo
+  params:
+    query: sourceType
+    body: reportIds[] (1–20 unique IDs)
+  items_path: result.reports
+- operation_id: ym_suggest_content_size_tables
+  section: Таблицы размеров
+  method: POST
+  host: api.partner.market.yandex.ru
+  path: /v2/businesses/{businessId}/size-tables/suggest
+  scope: seller
+  safety: read
+  pagination: page_token
+  summary: Подбор таблиц размеров
+  doc: https://yandex.ru/dev/market/partner-api/doc/ru/reference/content/suggestContentSizeTables
+  params:
+    query: pageToken, limit
+    body: categoryId, vendorId, genderId
+  items_path: result.sizeTables
+- operation_id: ym_get_content_size_tables
+  section: Таблицы размеров
+  method: POST
+  host: api.partner.market.yandex.ru
+  path: /v2/businesses/{businessId}/size-tables
+  scope: seller
+  safety: read
+  pagination: page_token
+  summary: Таблицы размеров по идентификаторам
+  doc: https://yandex.ru/dev/market/partner-api/doc/ru/reference/content/getContentSizeTables
+  params:
+    query: pageToken, limit
+    body: sizeTableIds[]
+  items_path: result.sizeTables
+- operation_id: ym_create_content_size_tables
+  section: Таблицы размеров
+  method: POST
+  host: api.partner.market.yandex.ru
+  path: /v2/businesses/{businessId}/size-tables/create
+  scope: seller
+  safety: write
+  pagination: none
+  summary: Создание таблиц размеров
+  doc: https://yandex.ru/dev/market/partner-api/doc/ru/reference/content/createContentSizeTables
+  params:
+    body: sizeTables[]
+  items_path: result.results
+- operation_id: ym_update_content_size_tables
+  section: Таблицы размеров
+  method: POST
+  host: api.partner.market.yandex.ru
+  path: /v2/businesses/{businessId}/size-tables/update
+  scope: seller
+  safety: write
+  pagination: none
+  summary: Обновление таблиц размеров
+  doc: https://yandex.ru/dev/market/partner-api/doc/ru/reference/content/updateContentSizeTables
+  params:
+    body: sizeTables[]
+  items_path: result.results
+- operation_id: ym_get_content_size_charts
+  section: Таблицы размеров
+  method: POST
+  host: api.partner.market.yandex.ru
+  path: /v2/businesses/{businessId}/size-tables/charts
+  scope: seller
+  safety: read
+  pagination: none
+  summary: Размерные сетки и обмеры для таблиц размеров
+  doc: https://yandex.ru/dev/market/partner-api/doc/ru/reference/content/getContentSizeCharts
+  params:
+    body: sizeParameterId
+  items_path: result.sizeCharts

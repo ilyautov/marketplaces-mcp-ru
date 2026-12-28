@@ -13,6 +13,7 @@ request/backoff/pagination logic is written exactly once.
 from __future__ import annotations
 
 import asyncio
+import base64
 import email.utils
 import hashlib
 import json
@@ -248,6 +249,10 @@ class MarketplaceClient:
         self._tokens.pop(self._creds_key(self.config, creds), None)
 
     # --- core request --------------------------------------------------------
+    def _request_body(self, operation_id: Optional[str], body: Any, headers: dict) -> dict:
+        """Build httpx payload options. Services may need multipart instead of JSON."""
+        return {"json": body}
+
     async def request(
         self,
         method: str,
@@ -290,9 +295,10 @@ class MarketplaceClient:
             creds, err = self._creds_or_error()
         if err:
             return err
+        direct_label = operation_id == "ozon_post_v2_posting_fbs_package_label"
         headers = {
             "User-Agent": self.config.user_agent,
-            "Accept": "application/json",
+            "Accept": "application/pdf" if direct_label else "application/json",
         }
         if self.config.is_oauth:
             # OAuth services: obtain/refresh a cached bearer and send it.
@@ -306,6 +312,10 @@ class MarketplaceClient:
             # Static-header services (WB, Ozon Seller): unchanged behaviour.
             headers.update(self.config.build_headers(creds or {}))
         url = origin + path
+        try:
+            payload = self._request_body(operation_id, json_body, headers)
+        except ValueError as exc:
+            return make_error("invalid_params", str(exc), operation_id=operation_id, endpoint=path)
 
         attempt = 0
         while True:
@@ -315,8 +325,8 @@ class MarketplaceClient:
                         method.upper(),
                         url,
                         params=query or None,
-                        json=json_body if json_body is not None else None,
                         headers=headers,
+                        **payload,
                     )
             except Exception as exc:  # noqa: BLE001 - mapped to envelope
                 # Connection-phase failures (never reached the server) are safe to
@@ -326,7 +336,8 @@ class MarketplaceClient:
                 connect_phase = isinstance(
                     exc, (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout))
                 read_phase = isinstance(exc, (httpx.ReadTimeout, httpx.WriteTimeout))
-                safe_verb = method.upper() in ("GET", "HEAD")
+                safe_verb = (method.upper() in ("GET", "HEAD")
+                             and not path.startswith("/api/client/campaign/all_sku_promo/"))
                 if attempt < MAX_RETRIES and (connect_phase or (read_phase and safe_verb)):
                     await asyncio.sleep(BACKOFF_BASE * (2**attempt))
                     attempt += 1
@@ -347,6 +358,11 @@ class MarketplaceClient:
                 continue
 
             if resp.is_success:
+                if direct_label and resp.headers.get("Content-Type", "").startswith("application/pdf"):
+                    return {"ok": True, "status": resp.status_code, "data": {
+                        "content_type": "application/pdf",
+                        "file_base64": base64.b64encode(resp.content).decode("ascii"),
+                    }}
                 return {"ok": True, "status": resp.status_code, "data": _parse_body(resp)}
 
             etype, retryable = classify_status(resp.status_code)

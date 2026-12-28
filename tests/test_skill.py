@@ -14,9 +14,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "marketplaces-mcp" / "SKILL.md"
 
 CATALOGS = {
-    "ozon_mcp/endpoints.yaml": 491,
-    "wb_mcp/endpoints.yaml": 307,
-    "yandex_mcp/endpoints.yaml": 165,
+    "ozon_mcp/endpoints.yaml": 458,
+    "wb_mcp/endpoints.yaml": 335,
+    "yandex_mcp/endpoints.yaml": 162,
     "avito_mcp/endpoints.yaml": 64,
     "ozon_mcp/perf_endpoints.yaml": 45,
 }

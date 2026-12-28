@@ -1,6 +1,8 @@
-"""Compatibility for the two migrated WB promotion reads."""
+"""Wildberries request formats and promotion API compatibility."""
 from __future__ import annotations
 
+import base64
+import binascii
 from typing import Any
 
 from core.client import MarketplaceClient
@@ -9,6 +11,46 @@ from core.registry import EndpointSpec
 
 
 class WildberriesClient(MarketplaceClient):
+    def _request_body(self, operation_id: str | None, body: Any, headers: dict) -> dict:
+        if operation_id == "wb_post_api_feedbacks_pins":
+            pins = body.get("pins") if isinstance(body, dict) else body
+            if not isinstance(pins, list) or not 1 <= len(pins) <= 500 or not all(
+                isinstance(pin, dict) for pin in pins
+            ):
+                raise ValueError("Provide 1–500 review objects in body.pins.")
+            return {"json": pins}
+        if operation_id != "wb_post_content_media_file":
+            return super()._request_body(operation_id, body, headers)
+
+        # Accept inline bytes only. Never open a local path or fetch a URL.
+        if not isinstance(body, dict):
+            raise ValueError("Provide nmId, photoNumber, format and file_base64.")
+        nm, number = body.get("nmId"), body.get("photoNumber")
+        if type(nm) is not int or nm <= 0 or type(number) is not int or not 1 <= number <= 30:
+            raise ValueError("Expected a positive nmId and a photoNumber from 1 to 30.")
+        types = {"jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png",
+                 "gif": "image/gif", "webp": "image/webp", "bmp": "image/bmp",
+                 "mp4": "video/mp4", "mov": "video/quicktime"}
+        ext = str(body.get("format", "")).lower()
+        if ext not in types:
+            raise ValueError("Unsupported WB media format.")
+        video = types[ext].startswith("video/")
+        if video and number != 1:
+            raise ValueError("WB requires photoNumber=1 for videos.")
+        maximum = (50 if video else 32) * 1024 * 1024
+        encoded = body.get("file_base64")
+        if not isinstance(encoded, str) or not encoded or len(encoded) > 4 * ((maximum + 2) // 3):
+            raise ValueError("Missing or oversized file_base64.")
+        try:
+            content = base64.b64decode(encoded, validate=True)
+        except (ValueError, binascii.Error):
+            raise ValueError("Invalid file_base64.") from None
+        if len(content) > maximum:
+            raise ValueError("WB media file is too large.")
+        headers["X-Nm-Id"] = str(nm)
+        headers["X-Photo-Number"] = str(number)
+        return {"files": {"uploadfile": ("media." + ext, content, types[ext])}}
+
     async def call_spec(
         self,
         spec: EndpointSpec,

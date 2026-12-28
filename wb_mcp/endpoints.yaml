@@ -181,48 +181,6 @@ endpoints:
   keywords:
   - заказы
   - ордера
-- operation_id: wb_stats_stocks
-  section: statistics
-  method: GET
-  host: statistics-api.wildberries.ru
-  path: /api/v1/supplier/stocks
-  scope: statistics
-  safety: read
-  rate_limit: 1 req/min
-  summary: 'DEPRECATED: WB retired this method, it returns 404 "This method is deprecated"
-    (release note 494). Use wb_post_api_analytics_stocks_report_wb_warehouses.'
-  params:
-    query: dateFrom (RFC3339)
-  doc: https://dev.wildberries.ru/en/openapi/reports
-  pagination: lastchangedate
-- operation_id: wb_stats_incomes
-  section: statistics
-  method: GET
-  host: statistics-api.wildberries.ru
-  path: /api/v1/supplier/incomes
-  scope: statistics
-  safety: read
-  pagination: lastchangedate
-  rate_limit: 1 req/min
-  summary: 'DEPRECATED: WB retired this method, it returns 404. FBW supplies are
-    listed by wb_post_api_supplies.'
-  params:
-    query: dateFrom (RFC3339)
-  doc: https://dev.wildberries.ru/en/openapi/reports
-- operation_id: wb_report_realization
-  section: statistics
-  method: GET
-  host: statistics-api.wildberries.ru
-  path: /api/v5/supplier/reportDetailByPeriod
-  scope: statistics
-  safety: read
-  pagination: rrdid
-  rate_limit: 1 req/min
-  summary: 'DEPRECATED: WB retired reportDetailByPeriod, it returns 404. Use
-    wb_post_api_finance_sales_reports_detailed (same report, cursor via rrdId).'
-  params:
-    query: dateFrom, dateTo, limit<=100000, rrdid
-  doc: https://dev.wildberries.ru/en/openapi/financial-reports-and-accounting
 - operation_id: wb_analytics_funnel
   section: analytics
   method: POST
@@ -393,19 +351,6 @@ endpoints:
   doc: https://dev.wildberries.ru/en/docs/openapi/promotion
   items_path: adverts
   pagination: none
-- operation_id: wb_adv_fullstats
-  section: promotion
-  method: POST
-  host: advert-api.wildberries.ru
-  path: /adv/v2/fullstats
-  scope: promotion
-  safety: read
-  summary: Spend/views/clicks statistics for campaigns over a period.
-  doc: https://dev.wildberries.ru/en/openapi/promotion-statistics
-  keywords:
-  - реклама
-  - статистика рекламы
-  - расход
 - operation_id: wb_finance_balance
   section: finance
   method: GET
@@ -490,7 +435,8 @@ endpoints:
   path: /api/v1/users
   scope: general
   safety: read
-  summary: Получить список активных или приглашённых пользователей продавца
+  summary: Пользователи продавца. ФИО больше не возвращается.
+  page_limit: 100
   doc: ''
   items_path: users
   pagination: offset
@@ -729,8 +675,10 @@ endpoints:
   path: /content/v3/media/file
   scope: content
   safety: write
-  summary: Загрузить медиафайл
-  doc: ''
+  summary: Загрузить один файл. Передайте содержимое в base64. Статус проверяйте по data.taskId.
+  params:
+    body: nmId (integer), photoNumber (1–30, для видео 1), format (jpg/png/bmp/gif/webp/mp4/mov), file_base64
+  doc: https://dev.wildberries.ru/swagger/items
   pagination: none
 - operation_id: wb_post_content_media_save
   section: Медиафайлы
@@ -738,8 +686,11 @@ endpoints:
   host: content-api.wildberries.ru
   path: /content/v3/media/save
   scope: content
-  safety: write
-  summary: Загрузить медиафайлы по ссылкам
+  safety: destructive
+  summary: Полностью заменяет галерею. Передайте ссылки на все сохраняемые и новые файлы.
+    Статус загрузки проверяйте по data.taskId.
+  params:
+    body: nmId, data[]
   doc: ''
   pagination: none
 - operation_id: wb_post_api_upload_task_size
@@ -849,7 +800,7 @@ endpoints:
   host: marketplace-api.wildberries.ru
   path: /api/v3/stocks/{warehouseId}
   scope: marketplace
-  safety: write
+  safety: read
   summary: Получить остатки товаров
   doc: ''
   items_path: stocks
@@ -870,7 +821,7 @@ endpoints:
   host: marketplace-api.wildberries.ru
   path: /api/v3/warehouses
   scope: marketplace
-  safety: read
+  safety: write
   summary: Создать склад продавца
   doc: ''
   pagination: none
@@ -992,7 +943,7 @@ endpoints:
   host: marketplace-api.wildberries.ru
   path: /api/marketplace/v3/orders/meta
   scope: marketplace
-  safety: write
+  safety: read
   summary: Получить идентификаторы маркировки сборочных заданий
   doc: ''
   items_path: orders
@@ -1148,7 +1099,8 @@ endpoints:
   path: /api/v3/supplies/{supplyId}/deliver
   scope: marketplace
   safety: write
-  summary: Передать поставку в доставку
+  summary: Передать поставку в доставку. Для ПВЗ нужны грузоместа, для транспортной компании
+    — проверенная ЭТрН.
   doc: ''
   pagination: none
 - operation_id: wb_get_api_supplies_supplyid_barcode
@@ -1179,7 +1131,8 @@ endpoints:
   path: /api/v3/supplies/{supplyId}/trbx
   scope: marketplace
   safety: write
-  summary: Добавить грузоместа к поставке
+  summary: Сначала добавьте задания. Для ПВЗ число грузомест не более половины числа заданий
+    с округлением вверх.
   doc: ''
   items_path: trbxIds
   pagination: none
@@ -1270,16 +1223,6 @@ endpoints:
   doc: ''
   items_path: orders
   pagination: none
-- operation_id: wb_patch_api_dbw_orders_orderid_confirm
-  section: Сборочные задания DBW
-  method: PATCH
-  host: marketplace-api.wildberries.ru
-  path: /api/v3/dbw/orders/{orderId}/confirm
-  scope: marketplace
-  safety: write
-  summary: Перевести на сборку
-  doc: ''
-  pagination: none
 - operation_id: wb_post_api_dbw_orders_stickers
   section: Сборочные задания DBW
   method: POST
@@ -1313,16 +1256,6 @@ endpoints:
   doc: ''
   items_path: orders
   pagination: none
-- operation_id: wb_patch_api_dbw_orders_orderid_cancel
-  section: Сборочные задания DBW
-  method: PATCH
-  host: marketplace-api.wildberries.ru
-  path: /api/v3/dbw/orders/{orderId}/cancel
-  scope: marketplace
-  safety: write
-  summary: Отменить сборочное задание
-  doc: ''
-  pagination: none
 - operation_id: wb_post_api_marketplace_dbw_orders_meta_details
   section: Идентификаторы маркировки DBW
   method: POST
@@ -1344,17 +1277,6 @@ endpoints:
   summary: Удалить идентификаторы маркировки сборочных заданий
   doc: ''
   items_path: results
-  pagination: none
-- operation_id: wb_get_api_dbw_orders_orderid_meta
-  section: Идентификаторы маркировки DBW
-  method: GET
-  host: marketplace-api.wildberries.ru
-  path: /api/v3/dbw/orders/{orderId}/meta
-  scope: marketplace
-  safety: read
-  summary: Получить идентификаторы маркировки сборочного задания
-  doc: ''
-  items_path: meta.sgtin.value
   pagination: none
 - operation_id: wb_post_api_marketplace_dbw_orders_meta_sgtin
   section: Идентификаторы маркировки DBW
@@ -1550,17 +1472,6 @@ endpoints:
   doc: ''
   items_path: orders
   pagination: none
-- operation_id: wb_post_api_marketplace_dbs_orders_meta_info
-  section: Идентификаторы маркировки DBS
-  method: POST
-  host: marketplace-api.wildberries.ru
-  path: /api/marketplace/v3/dbs/orders/meta/info
-  scope: marketplace
-  safety: read
-  summary: Получить идентификаторы маркировки сборочных заданий
-  doc: ''
-  items_path: meta
-  pagination: none
 - operation_id: wb_post_api_marketplace_dbs_orders_meta_delete
   section: Идентификаторы маркировки DBS
   method: POST
@@ -1745,17 +1656,6 @@ endpoints:
   doc: ''
   items_path: orders
   pagination: none
-- operation_id: wb_post_api_marketplace_click_collect_orders_meta_info
-  section: Идентификаторы маркировки Самовывоз
-  method: POST
-  host: marketplace-api.wildberries.ru
-  path: /api/marketplace/v3/click-collect/orders/meta/info
-  scope: marketplace
-  safety: read
-  summary: Получить идентификаторы маркировки сборочных заданий
-  doc: ''
-  items_path: meta
-  pagination: none
 - operation_id: wb_post_api_marketplace_click_collect_orders_meta_delete
   section: Идентификаторы маркировки Самовывоз
   method: POST
@@ -1848,10 +1748,14 @@ endpoints:
   host: supplies-api.wildberries.ru
   path: /api/v1/supplies
   scope: supplies
-  safety: write
+  safety: read
   summary: Список поставок
-  doc: ''
-  pagination: offset
+  doc: https://dev.wildberries.ru/swagger/orders-fbw
+  params:
+    query: limit, offset
+    body: dates[], statusIDs[]
+  pagination: offset_query
+  page_limit: 1000
 - operation_id: wb_get_api_supplies_id
   section: Информация о поставках
   method: GET
@@ -2165,26 +2069,6 @@ endpoints:
   doc: ''
   items_path: items
   pagination: none
-- operation_id: wb_get_adv_fullstats
-  section: Статистика
-  method: GET
-  host: advert-api.wildberries.ru
-  path: /adv/v3/fullstats
-  scope: promotion
-  safety: read
-  summary: Статистика кампаний
-  doc: ''
-  pagination: none
-- operation_id: wb_post_adv_stats
-  section: Статистика
-  method: POST
-  host: advert-media-api.wildberries.ru
-  path: /adv/v1/stats
-  scope: promotion
-  safety: read
-  summary: Статистика медиакампаний
-  doc: ''
-  pagination: none
 - operation_id: wb_get_api_calendar_promotions
   section: Календарь акций
   method: GET
@@ -2437,9 +2321,11 @@ endpoints:
   host: feedbacks-api.wildberries.ru
   path: /api/feedbacks/v1/pins
   scope: feedbacks
-  safety: read
+  safety: write
   summary: Закрепить отзывы
-  doc: ''
+  params:
+    body: 'pins[] (1–500): feedbackId, pinMethod, pinOn'
+  doc: https://dev.wildberries.ru/swagger/communications
   pagination: none
 - operation_id: wb_delete_api_feedbacks_pins
   section: Закреплённые отзывы
@@ -2614,7 +2500,7 @@ endpoints:
   host: seller-analytics-api.wildberries.ru
   path: /api/v2/nm-report/downloads
   scope: analytics
-  safety: read
+  safety: write
   summary: Создать отчёт
   doc: ''
   pagination: none
@@ -2707,9 +2593,8 @@ endpoints:
   scope: analytics
   safety: read
   rate_limit: 3 req/min
-  summary: Текущие остатки на складах WB, строка на размер на склад (nmId, chrtId,
-    warehouseName, quantity, inWayToClient, inWayFromClient). Обновляются раз в 30 минут.
-    Замена /api/v1/supplier/stocks.
+  summary: Остатки на складах WB по размерам, warehouseId, countryName и cargoType. Позиции
+    в пути не входят в доступный остаток.
   params:
     body: '{nmIds[], chrtIds[], limit<=250000, offset}'
   doc: https://dev.wildberries.ru/en/openapi/analytics
@@ -2764,17 +2649,6 @@ endpoints:
   doc: ''
   items_path: data.regions
   pagination: none
-- operation_id: wb_post_api_analytics_item_rating
-  section: Оценка товара
-  method: POST
-  host: seller-analytics-api.wildberries.ru
-  path: /api/analytics/v1/item-rating
-  scope: analytics
-  safety: read
-  summary: Получить отчёт
-  doc: ''
-  items_path: data.cards
-  pagination: offset
 - operation_id: wb_post_api_analytics_excise_report
   section: Отчёт о товарах c обязательной маркировкой
   method: POST
@@ -2908,16 +2782,6 @@ endpoints:
   summary: Получить отчёт
   doc: ''
   pagination: none
-- operation_id: wb_get_api_analytics_region_sale
-  section: Продажи по регионам
-  method: GET
-  host: seller-analytics-api.wildberries.ru
-  path: /api/v1/analytics/region-sale
-  scope: analytics
-  safety: read
-  summary: Получить отчёт
-  doc: ''
-  pagination: none
 - operation_id: wb_get_api_analytics_brand_share_brands
   section: Доля бренда в продажах
   method: GET
@@ -2956,28 +2820,6 @@ endpoints:
   scope: analytics
   safety: read
   summary: Заблокированные карточки
-  doc: ''
-  items_path: report
-  pagination: none
-- operation_id: wb_get_api_analytics_banned_products_shadowed
-  section: Скрытые товары
-  method: GET
-  host: seller-analytics-api.wildberries.ru
-  path: /api/v1/analytics/banned-products/shadowed
-  scope: analytics
-  safety: read
-  summary: Скрытые из каталога
-  doc: ''
-  items_path: report
-  pagination: none
-- operation_id: wb_get_api_analytics_goods_return
-  section: Отчёт о возвратах и перемещении товаров
-  method: GET
-  host: seller-analytics-api.wildberries.ru
-  path: /api/v1/analytics/goods-return
-  scope: analytics
-  safety: read
-  summary: Получить отчёт
   doc: ''
   items_path: report
   pagination: none
@@ -3024,10 +2866,9 @@ endpoints:
   path: /api/finance/v1/sales-reports/detailed
   scope: finance
   safety: read
-  rate_limit: 1 req/min
-  summary: Детализация отчётов реализации за период — строки финотчёта (продажи, возвраты,
-    логистика, удержания, к перечислению). Замена reportDetailByPeriod. Курсор rrdId
-    (с 0, далее rrdId последней строки), конец — пустой ответ 204.
+  rate_limit: '1 req/min (base token without secret: 2/day)'
+  summary: Детализация за период. При фильтрации fields включайте rrdId для постраничной
+    загрузки. Проверяйте truncated.
   params:
     body: '{dateFrom, dateTo, limit<=100000, rrdId, period: weekly|daily, fields[]}'
   doc: https://dev.wildberries.ru/openapi/financial-reports-and-accounting
@@ -3341,3 +3182,549 @@ endpoints:
   doc: ''
   items_path: uris
   pagination: none
+- operation_id: wb_get_api_communications_notifications
+  section: API коммуникаций
+  method: GET
+  host: common-api.wildberries.ru
+  path: /api/communications/v1/notifications
+  scope: general
+  safety: read
+  summary: Получить уведомления портала продавцов
+  doc: https://dev.wildberries.ru/swagger/general
+  pagination: none
+  params:
+    query: from, timezone, limit
+  items_path: data
+- operation_id: wb_get_api_common_tariff_constructor_options
+  section: Информация о продавце
+  method: GET
+  host: common-api.wildberries.ru
+  path: /api/common/v1/tariff-constructor/options
+  scope: general
+  safety: read
+  summary: Получить информацию об опциях Конструктора тарифов
+  doc: https://dev.wildberries.ru/swagger/general
+  pagination: none
+  params:
+    query: locale
+  items_path: packages
+- operation_id: wb_get_api_content_directory_tnved_all
+  section: Категории, предметы и характеристики
+  method: GET
+  host: content-api.wildberries.ru
+  path: /api/content/v2/directory/tnved/all
+  scope: content
+  safety: read
+  summary: Список кодов ТН ВЭД
+  doc: https://dev.wildberries.ru/swagger/items
+  pagination: none
+  params:
+    query: search, locale
+  items_path: data
+- operation_id: wb_get_api_content_directory_okpd
+  section: Категории, предметы и характеристики
+  method: GET
+  host: content-api.wildberries.ru
+  path: /api/content/v2/directory/okpd
+  scope: content
+  safety: read
+  summary: Код ОКПД2 предмета
+  doc: https://dev.wildberries.ru/swagger/items
+  pagination: none
+  params:
+    query: subjectId, search, locale
+  items_path: data
+- operation_id: wb_get_api_content_directory_okpd_all
+  section: Категории, предметы и характеристики
+  method: GET
+  host: content-api.wildberries.ru
+  path: /api/content/v2/directory/okpd/all
+  scope: content
+  safety: read
+  summary: Список кодов ОКПД2
+  doc: https://dev.wildberries.ru/swagger/items
+  pagination: none
+  params:
+    query: search, locale
+  items_path: data
+- operation_id: wb_get_api_content_media_taskid_status
+  section: Медиафайлы
+  method: GET
+  host: content-api.wildberries.ru
+  path: /api/content/v3/media/{taskId}/status
+  scope: content
+  safety: read
+  summary: Проверить статус загрузки медиафайлов
+  doc: https://dev.wildberries.ru/swagger/items
+  pagination: none
+- operation_id: wb_patch_api_marketplace_fbs_supplies_supplyid_orders_transfer
+  section: Поставки FBS
+  method: PATCH
+  host: marketplace-api.wildberries.ru
+  path: /api/marketplace/v3/fbs/supplies/{supplyId}/orders/transfer
+  scope: marketplace
+  safety: write
+  summary: Перевести сборочные задания из доставки на сборку
+  doc: https://dev.wildberries.ru/swagger/orders-fbs
+  pagination: none
+  params:
+    body: orderIds[], newSupplyId
+  items_path: transferredOrders
+- operation_id: wb_get_api_marketplace_fbs_supplies_supplyid_shipping_points
+  section: Поставки FBS
+  method: GET
+  host: marketplace-api.wildberries.ru
+  path: /api/marketplace/v3/fbs/supplies/{supplyId}/shipping-points
+  scope: marketplace
+  safety: read
+  summary: Получить список пунктов отгрузки поставки
+  doc: https://dev.wildberries.ru/swagger/orders-fbs
+  pagination: none
+  params:
+    query: city, officeType, shippingDt
+  items_path: shippingPoints
+- operation_id: wb_patch_api_marketplace_fbs_supplies_shipping_method
+  section: Поставки FBS
+  method: PATCH
+  host: marketplace-api.wildberries.ru
+  path: /api/marketplace/v3/fbs/supplies/shipping-method
+  scope: marketplace
+  safety: write
+  summary: Установить способ отгрузки непустых поставок. Проверяйте results[].error даже
+    при HTTP 200.
+  doc: https://dev.wildberries.ru/swagger/orders-fbs
+  pagination: none
+  params:
+    body: data[]
+  items_path: results
+- operation_id: wb_patch_api_marketplace_fbs_supplies_waybill
+  section: Поставки FBS
+  method: PATCH
+  host: marketplace-api.wildberries.ru
+  path: /api/marketplace/v3/fbs/supplies/waybill
+  scope: marketplace
+  safety: write
+  summary: Установить ID ЭТрН поставок
+  doc: https://dev.wildberries.ru/swagger/orders-fbs
+  pagination: none
+  params:
+    body: data[]
+  items_path: results
+- operation_id: wb_post_api_marketplace_fbs_supplies_waybill_status
+  section: Поставки FBS
+  method: POST
+  host: marketplace-api.wildberries.ru
+  path: /api/marketplace/v3/fbs/supplies/waybill/status
+  scope: marketplace
+  safety: read
+  summary: Получить статусы обработки ЭТрН поставок
+  doc: https://dev.wildberries.ru/swagger/orders-fbs
+  pagination: none
+  params:
+    body: supplyIds[]
+  items_path: results
+- operation_id: wb_get_api_marketplace_fbs_settings_autoreturns
+  section: Настройки автовозврата
+  method: GET
+  host: marketplace-api.wildberries.ru
+  path: /api/marketplace/v3/fbs/settings/autoreturns
+  scope: marketplace
+  safety: read
+  summary: Получить настройки автовозврата продавца
+  doc: https://dev.wildberries.ru/swagger/orders-fbs
+  pagination: none
+- operation_id: wb_patch_api_marketplace_fbs_settings_autoreturns
+  section: Настройки автовозврата
+  method: PATCH
+  host: marketplace-api.wildberries.ru
+  path: /api/marketplace/v3/fbs/settings/autoreturns
+  scope: marketplace
+  safety: write
+  summary: Обновить настройки автовозврата продавца
+  doc: https://dev.wildberries.ru/swagger/orders-fbs
+  pagination: none
+  params:
+    body: type
+- operation_id: wb_post_api_marketplace_fbs_settings_autoreturns_items
+  section: Настройки автовозврата
+  method: POST
+  host: marketplace-api.wildberries.ru
+  path: /api/marketplace/v3/fbs/settings/autoreturns/items
+  scope: marketplace
+  safety: read
+  summary: Получить настройки автовозврата товаров
+  doc: https://dev.wildberries.ru/swagger/orders-fbs
+  pagination: none
+  params:
+    body: chrtIds[]
+  items_path: results
+- operation_id: wb_patch_api_marketplace_fbs_settings_autoreturns_items
+  section: Настройки автовозврата
+  method: PATCH
+  host: marketplace-api.wildberries.ru
+  path: /api/marketplace/v3/fbs/settings/autoreturns/items
+  scope: marketplace
+  safety: write
+  summary: Обновить настройки автовозврата товаров
+  doc: https://dev.wildberries.ru/swagger/orders-fbs
+  pagination: none
+  params:
+    body: chrtIds[], type
+  items_path: results
+- operation_id: wb_fbs_autoreturns_restricted_subcategories
+  section: Настройки автовозврата
+  method: GET
+  host: marketplace-api.wildberries.ru
+  path: /api/marketplace/v3/fbs/settings/autoreturns/subcategories/restricted
+  scope: marketplace
+  safety: read
+  summary: Получить предметы, которые не хранятся на складах WB
+  doc: https://dev.wildberries.ru/swagger/orders-fbs
+  pagination: next_number
+  params:
+    query: next, limit
+  items_path: data
+- operation_id: wb_post_api_marketplace_dbw_orders_status_confirm
+  section: Сборочные задания DBW
+  method: POST
+  host: marketplace-api.wildberries.ru
+  path: /api/marketplace/v3/dbw/orders/status/confirm
+  scope: marketplace
+  safety: write
+  summary: Перевести сборочные задания на сборку
+  doc: https://dev.wildberries.ru/swagger/orders-dbw
+  pagination: none
+  params:
+    body: ordersIds[]
+  items_path: results
+- operation_id: wb_post_api_marketplace_dbw_orders_status_cancel
+  section: Сборочные задания DBW
+  method: POST
+  host: marketplace-api.wildberries.ru
+  path: /api/marketplace/v3/dbw/orders/status/cancel
+  scope: marketplace
+  safety: destructive
+  summary: Отменить сборочные задания
+  doc: https://dev.wildberries.ru/swagger/orders-dbw
+  pagination: none
+  params:
+    body: ordersIds[]
+  items_path: results
+- operation_id: wb_post_api_marketplace_dbs_orders_final_price
+  section: Сборочные задания DBS
+  method: POST
+  host: marketplace-api.wildberries.ru
+  path: /api/marketplace/v3/dbs/orders/final-price
+  scope: marketplace
+  safety: read
+  summary: Получить цены продавца и суммы к оплате
+  doc: https://dev.wildberries.ru/swagger/dbs
+  pagination: none
+  params:
+    body: orders[]
+  items_path: results
+- operation_id: wb_post_api_marketplace_click_collect_orders_final_price
+  section: Сборочные задания Самовывоз
+  method: POST
+  host: marketplace-api.wildberries.ru
+  path: /api/marketplace/v3/click-collect/orders/final-price
+  scope: marketplace
+  safety: read
+  summary: Получить цены продавца и суммы к оплате
+  doc: https://dev.wildberries.ru/swagger/in-store-pickup
+  pagination: none
+  params:
+    body: orders[]
+  items_path: results
+- operation_id: wb_click_collect_customs_declaration
+  section: Идентификаторы маркировки Самовывоз
+  method: POST
+  host: marketplace-api.wildberries.ru
+  path: /api/marketplace/v3/click-collect/orders/meta/customs-declaration
+  scope: marketplace
+  safety: write
+  summary: Закрепить номера ДТ за сборочными заданиями
+  doc: https://dev.wildberries.ru/swagger/in-store-pickup
+  pagination: none
+  params:
+    body: orders[]
+  items_path: results
+- operation_id: wb_get_api_supplies_drafts
+  section: Черновики поставок
+  method: GET
+  host: supplies-api.wildberries.ru
+  path: /api/supplies/v1/drafts
+  scope: supplies
+  safety: read
+  summary: Список черновиков
+  doc: https://dev.wildberries.ru/swagger/orders-fbw
+  pagination: offset
+  params:
+    query: limit, offset, sort, order
+  items_path: drafts
+- operation_id: wb_post_api_supplies_drafts
+  section: Черновики поставок
+  method: POST
+  host: supplies-api.wildberries.ru
+  path: /api/supplies/v1/drafts
+  scope: supplies
+  safety: write
+  summary: Создать черновик
+  doc: https://dev.wildberries.ru/swagger/orders-fbw
+  pagination: none
+- operation_id: wb_delete_api_supplies_drafts_draftid
+  section: Черновики поставок
+  method: DELETE
+  host: supplies-api.wildberries.ru
+  path: /api/supplies/v1/drafts/{draftId}
+  scope: supplies
+  safety: destructive
+  summary: Удалить черновик
+  doc: https://dev.wildberries.ru/swagger/orders-fbw
+  pagination: none
+- operation_id: wb_get_api_supplies_drafts_draftid_items
+  section: Черновики поставок
+  method: GET
+  host: supplies-api.wildberries.ru
+  path: /api/supplies/v1/drafts/{draftId}/items
+  scope: supplies
+  safety: read
+  summary: Список товаров в черновике
+  doc: https://dev.wildberries.ru/swagger/orders-fbw
+  pagination: none
+  items_path: items
+- operation_id: wb_post_api_supplies_drafts_draftid_items
+  section: Черновики поставок
+  method: POST
+  host: supplies-api.wildberries.ru
+  path: /api/supplies/v1/drafts/{draftId}/items
+  scope: supplies
+  safety: write
+  summary: Добавить товары в черновик
+  doc: https://dev.wildberries.ru/swagger/orders-fbw
+  pagination: none
+  params:
+    body: items[]
+  items_path: results
+- operation_id: wb_delete_api_supplies_drafts_draftid_items
+  section: Черновики поставок
+  method: DELETE
+  host: supplies-api.wildberries.ru
+  path: /api/supplies/v1/drafts/{draftId}/items
+  scope: supplies
+  safety: destructive
+  summary: Удалить товары из черновика
+  doc: https://dev.wildberries.ru/swagger/orders-fbw
+  pagination: none
+  params:
+    body: skus[]
+  items_path: results
+- operation_id: wb_get_api_supplies_discrepancies_supplyid
+  section: Информация о поставках
+  method: GET
+  host: supplies-api.wildberries.ru
+  path: /api/supplies/v1/discrepancies/{supplyId}
+  scope: supplies
+  safety: read
+  summary: Расхождения в поставке
+  doc: https://dev.wildberries.ru/swagger/orders-fbw
+  pagination: none
+- operation_id: wb_get_api_advert_config
+  section: Управление кампаниями
+  method: GET
+  host: advert-api.wildberries.ru
+  path: /api/advert/v1/config
+  scope: promotion
+  safety: read
+  summary: Конфигурационные значения продвижения
+  doc: https://dev.wildberries.ru/swagger/promotion
+  pagination: none
+- operation_id: wb_post_api_advert_normquery_bids
+  section: Поисковые кластеры
+  method: POST
+  host: advert-api.wildberries.ru
+  path: /api/advert/v1/normquery/bids
+  scope: promotion
+  safety: write
+  summary: Установить ставки для поисковых кластеров в валюте профиля продавца
+  doc: https://dev.wildberries.ru/swagger/promotion
+  pagination: none
+  params:
+    body: bids[]
+  items_path: success
+- operation_id: wb_get_api_advert_daily_limits
+  section: Управление кампаниями
+  method: GET
+  host: advert-api.wildberries.ru
+  path: /api/advert/v0/daily-limits
+  scope: promotion
+  safety: read
+  summary: Получить настройки дневных лимитов кампаний
+  doc: https://dev.wildberries.ru/swagger/promotion
+  pagination: none
+  params:
+    query: advertIds
+  items_path: adverts
+- operation_id: wb_put_api_advert_daily_limits
+  section: Управление кампаниями
+  method: PUT
+  host: advert-api.wildberries.ru
+  path: /api/advert/v0/daily-limits
+  scope: promotion
+  safety: write
+  summary: Настройка дневных лимитов кампаний
+  doc: https://dev.wildberries.ru/swagger/promotion
+  pagination: none
+  params:
+    body: advertIds[], enabled, dailyLimit, carryOverEnabled
+  items_path: adverts
+- operation_id: wb_get_api_advert_fullstats
+  section: Статистика
+  method: GET
+  host: advert-api.wildberries.ru
+  path: /api/advert/v4/fullstats
+  scope: promotion
+  safety: read
+  summary: Статистика рекламных кампаний по зонам размещения и типам конверсии. Данные
+    в rows.
+  doc: https://dev.wildberries.ru/swagger/promotion
+  pagination: none
+  params:
+    query: advertIds, beginDate, endDate
+  items_path: rows
+- operation_id: wb_get_api_advert_positions
+  section: Статистика
+  method: GET
+  host: advert-api.wildberries.ru
+  path: /api/advert/v0/positions
+  scope: promotion
+  safety: read
+  summary: Позиции карточек товаров в поисковой выдаче
+  doc: https://dev.wildberries.ru/swagger/promotion
+  pagination: none
+  params:
+    query: advertIds, nmIds, beginDate, endDate
+  items_path: rows
+- operation_id: wb_get_api_advert_autobid
+  section: Управление кампаниями
+  method: GET
+  host: advert-api.wildberries.ru
+  path: /api/advert/v0/autobid
+  scope: promotion
+  safety: read
+  summary: Получить настройки автобиддера
+  doc: https://dev.wildberries.ru/swagger/promotion
+  pagination: none
+  params:
+    query: advertIds
+  items_path: settings
+- operation_id: wb_put_api_advert_autobid
+  section: Управление кампаниями
+  method: PUT
+  host: advert-api.wildberries.ru
+  path: /api/advert/v0/autobid
+  scope: promotion
+  safety: write
+  summary: Управление автобиддером
+  doc: https://dev.wildberries.ru/swagger/promotion
+  pagination: none
+  params:
+    body: advertId, settings[]
+- operation_id: wb_post_advert_media_campaigns_stats
+  section: Статистика
+  method: POST
+  host: advert-media-api.wildberries.ru
+  path: /advert/v1/media/campaigns/stats
+  scope: promotion
+  safety: read
+  summary: Статистика медиакампаний
+  doc: https://dev.wildberries.ru/swagger/promotion
+  pagination: next_query
+  params:
+    query: next, limit
+    body: campaignIds[], dateFrom, dateTo
+  items_path: data
+- operation_id: wb_post_advert_media_groups_stats
+  section: Статистика
+  method: POST
+  host: advert-media-api.wildberries.ru
+  path: /advert/v1/media/groups/stats
+  scope: promotion
+  safety: read
+  summary: Статистика групп объявлений
+  doc: https://dev.wildberries.ru/swagger/promotion
+  pagination: next_query
+  params:
+    query: next, limit
+    body: campaignIds[], dateFrom, dateTo, groupIds[]
+  items_path: data
+- operation_id: wb_post_advert_media_creatives_stats
+  section: Статистика
+  method: POST
+  host: advert-media-api.wildberries.ru
+  path: /advert/v1/media/creatives/stats
+  scope: promotion
+  safety: read
+  summary: Статистика креативов медиакампаний
+  doc: https://dev.wildberries.ru/swagger/promotion
+  pagination: next_query
+  params:
+    query: next, limit
+    body: campaignIds[], dateFrom, dateTo, creativeIds[]
+  items_path: data
+- operation_id: wb_post_api_analytics_stocks_report_seller_warehouses
+  section: История остатков
+  method: POST
+  host: seller-analytics-api.wildberries.ru
+  path: /api/analytics/v1/stocks-report/seller-warehouses
+  scope: analytics
+  safety: read
+  summary: Остатки на складах продавца
+  doc: https://dev.wildberries.ru/swagger/analytics
+  pagination: offset
+  params:
+    body: nmIds[], chrtIds[], limit, offset
+  items_path: data.items
+  rate_limit: 3 req/min
+- operation_id: wb_post_api_analytics_item_rating
+  section: Оценка товара
+  method: POST
+  host: seller-analytics-api.wildberries.ru
+  path: /api/analytics/v2/item-rating
+  scope: analytics
+  safety: read
+  summary: Рейтинг товаров, отзывы и скрытые карточки.
+  doc: https://dev.wildberries.ru/swagger/analytics
+  pagination: offset
+  params:
+    body: currentPeriod, pastPeriod, nmIds[], subjectIds[], brandNames[], tagIds[], isNotIncludeNmsWithoutSales,
+      onlyShadowedNms, orderBy, limit, offset
+  items_path: data.items
+- operation_id: wb_post_api_analytics_order_feed
+  section: Лента заказов
+  method: POST
+  host: seller-analytics-api.wildberries.ru
+  path: /api/analytics/v1/order-feed
+  scope: analytics
+  safety: read
+  summary: Лента заказов и продаж. При обходе страниц сохраняйте snapshotTime первого
+    ответа.
+  doc: https://dev.wildberries.ru/swagger/analytics
+  pagination: snapshot_offset
+  params:
+    body: selectedPeriod, nmIds[], subjectIds[], brandNames[], tagIds[], pagination {limit,offset,snapshotTime}
+  items_path: data.orders
+- operation_id: wb_get_api_analytics_item_returns
+  section: Отчёт о возвратах и перемещении товаров
+  method: GET
+  host: seller-analytics-api.wildberries.ru
+  path: /api/analytics/v1/item-returns
+  scope: analytics
+  safety: read
+  summary: Возвраты и перемещения. Для активных и архивных возвратов запрашивайте status=active
+    и status=archive отдельно.
+  doc: https://dev.wildberries.ru/swagger/reports
+  pagination: offset
+  params:
+    query: dateFrom, dateTo, status, limit, offset, locale
+  items_path: report

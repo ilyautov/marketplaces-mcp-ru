@@ -29,7 +29,10 @@ from __future__ import annotations
 
 import inspect
 import json
+import posixpath
+import re
 from typing import Any, Optional
+from urllib.parse import unquote
 
 from mcp.server.fastmcp import FastMCP
 
@@ -81,7 +84,17 @@ def register_generic_tools(
 
     # Пример пути берём из самого каталога сервиса: раньше в описании стоял
     # адрес Wildberries, и его видели пользователи hh.ru, Диадока и СБИС.
-    _reads = [e for e in catalog.all() if e.method.upper() == "GET"]
+    _reads = [e for e in catalog.all() if e.method.upper() == "GET" and e.safety == "read"]
+    # Some catalog operations require more confirmation than the verb suggests,
+    # e.g. Ozon Performance GETs and POSTs that delete or replace existing data.
+    _catalog_only = []
+    for spec in catalog.all():
+        verb = spec.method.upper()
+        if (verb == "GET" and spec.safety != "read") or (
+            verb in {"POST", "PUT", "PATCH"} and spec.safety == "destructive"
+        ):
+            parts = re.split(r"\{[^{}]+\}", spec.path)
+            _catalog_only.append((verb, re.compile("[^/]+".join(map(re.escape, parts))), spec))
     # Пример должен читаться с ходу, поэтому берём самый короткий путь без
     # подстановок; если у сервиса таких нет, сгодится любой самый короткий.
     _plain = [e.path for e in _reads if "{" not in e.path]
@@ -366,6 +379,15 @@ def register_generic_tools(
         if verb not in {"GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE"}:
             return _j(make_error("invalid_params", "Unsupported HTTP method.",
                                  endpoint=path, retryable=False))
+        if _catalog_only:
+            target = posixpath.normpath("/" + unquote(path.split("?", 1)[0].split("#", 1)[0]).lstrip("/"))
+            for catalog_verb, pattern, spec in _catalog_only:
+                if catalog_verb == ("GET" if verb == "HEAD" else verb) and pattern.fullmatch(target):
+                    tool_name = "delete_method" if spec.safety == "destructive" else "write_method"
+                    return _j(make_error(
+                        "safety_gate", "Use the catalog operation with confirmation.",
+                        operation_id=spec.operation_id, endpoint=spec.path,
+                        details={"http_call_skipped": True, "use_tool": f"{svc}_{tool_name}"}))
         actual = infer_safety(verb, None)
         if actual != allowed:
             right = {"read": f"{svc}_get_raw", "write": f"{svc}_write_raw",
@@ -501,8 +523,9 @@ def register_generic_tools(
     ) -> str:
         """Auto-paginate a read endpoint and return every row in one response.
 
-        Handles offset, last_id, cursor (Ozon v4/v5), page, WB lastChangeDate
-        and WB adverts next cursor styles. The array path is taken from the catalog automatically.
+        Handles offset, last_id, last SKU, cursor, page, pageToken, WB lastChangeDate,
+        rrdId, order-feed snapshots and next cursors. Check truncated before summing.
+        When filtering WB finance fields, include rrdId.
 
         Args:
             operation_id: a read endpoint from the catalog.
