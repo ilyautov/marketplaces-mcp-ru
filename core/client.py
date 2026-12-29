@@ -353,8 +353,8 @@ class MarketplaceClient:
             msg = (f"{self.config.name.upper()} API returned {resp.status_code}: "
                    f"{_short_body(resp)}")
             if etype == "auth":
-                msg += (f" — the key may be expired or revoked. Rotate it: "
-                        f"{self.config.name}_set_key (chat) or re-run the installer.")
+                msg += (" — the key may be expired or revoked. "
+                        "Re-run the local installer to rotate it.")
             return make_error(
                 etype,
                 msg,

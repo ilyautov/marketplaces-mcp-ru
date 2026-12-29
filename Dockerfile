@@ -3,11 +3,11 @@
 # server. This is the artifact the official MCP Registry advertises as an OCI
 # package (ghcr.io/ilyautov/marketplaces-mcp-ru:<version>).
 #
-#   docker run -i --rm -e WB_API_TOKEN=... ghcr.io/ilyautov/marketplaces-mcp-ru   # stdio
-#   docker run --rm -e WB_API_TOKEN=... ghcr.io/ilyautov/marketplaces-mcp-ru doctor
+#   docker run -i --rm -e WB_API_TOKEN ghcr.io/ilyautov/marketplaces-mcp-ru   # stdio
+#   docker run --rm -e WB_API_TOKEN ghcr.io/ilyautov/marketplaces-mcp-ru doctor
 #   docker run --rm -p 127.0.0.1:8000:8000 -e MCP_TRANSPORT=http -e MCP_HTTP_HOST=0.0.0.0 \
 #       -e MCP_HTTP_ALLOWED_HOSTS=localhost:8000,127.0.0.1:8000 \
-#       -e OZON_CLIENT_ID=... -e OZON_API_KEY=... ghcr.io/ilyautov/marketplaces-mcp-ru
+#       -e OZON_CLIENT_ID -e OZON_API_KEY ghcr.io/ilyautov/marketplaces-mcp-ru
 #
 # Pure-Python dependencies only, so a single slim stage is enough; the source
 # tree is removed after the install so the image carries the installed package
@@ -26,7 +26,7 @@ ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    # Cabinet store (keys saved from chat via *_add_cabinet). Mount a volume
+    # Local cabinet store. Configure credentials outside chat. Mount a volume
     # here to keep them across container restarts; env vars work without it.
     MARKETPLACE_MCP_HOME=/data
 

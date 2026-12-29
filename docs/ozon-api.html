@@ -156,7 +156,7 @@
       <ol class="steps">
         <li><h3>Seller API: Client-Id и Api-Key</h3><p>Зайдите в кабинет <b class="mono">seller.ozon.ru</b>, откройте <b>Настройки</b>, раздел <b>API-ключи</b>. Ozon выдаёт пару: <b class="mono">Client-Id</b> (число) и <b class="mono">Api-Key</b>. Оба уходят в заголовки одноимённых имён, хост запроса <b class="mono">api-seller.ozon.ru</b>.</p></li>
         <li><h3>Performance API: client_id и client_secret</h3><p>Рекламный кабинет живёт отдельно и авторизуется по OAuth2: пара <b class="mono">client_id</b> и <b class="mono">client_secret</b> меняется на токен, хост <b class="mono">api-performance.ozon.ru</b>. Ключи Seller API там не работают, и наоборот.</p></li>
-        <li><h3>Куда положить, чтобы не хранить в открытую</h3><p>Сервер спросит ключи при первом запуске и положит их в <b class="mono">~/.marketplace-mcp/cabinets.json</b> с правами <b class="mono">chmod 600</b>. В репозиторий и в чат они не попадают. Магазинов можно подключить несколько и переключаться между ними прямо из чата.</p></li>
+        <li><h3>Где сохранить ключи</h3><p>Введите ключи сами в локальном установщике. Он сохранит их в <b class="mono">~/.marketplace-mcp/cabinets.json</b> с правами <b class="mono">chmod 600</b>. Не отправляйте ключи в чат. Они могут сохраниться в истории. Магазинов можно подключить несколько и переключаться между ними прямо из чата.</p></li>
       </ol>
     </div>
   </section>
@@ -208,7 +208,7 @@
         <p>Откройте описание ошибки, чтобы узнать, что проверить в первую очередь.</p>
       </div>
       <div>
-        <details><summary><h3>401 или «Client-Id should be positive integer», хотя ключ верный</h3></summary><p>Первым делом смотрите не переменные окружения, а <b class="mono">~/.marketplace-mcp/cabinets.json</b>: активный кабинет в этом файле имеет приоритет над env и молча затеняет то, что вы экспортировали в терминале.</p></details>
+        <details><summary><h3>401 или «Client-Id should be positive integer», хотя ключ верный</h3></summary><p>Проверьте выбранный кабинет через ozon_list_cabinets. Он имеет приоритет над env.</p></details>
         <details><summary><h3>404 на методе, который точно существует</h3></summary><p>Ozon дрейфует по версиям, и разные разделы живут на разных: список товаров на <b class="mono">v3</b>, атрибуты на <b class="mono">v4</b>, цены на <b class="mono">v5</b>. При 404 проверяйте версию в пути раньше всего остального.</p></details>
         <details><summary><h3>405 Method Not Allowed</h3></summary><p>Скорее всего это метод, импортированный из спецификации: путь у таких записей надёжный, а HTTP-глагол не всегда. Живая проба находила методы, помеченные GET, которые на деле POST. Сверьтесь с документацией или вызовите через raw-инструменты (<b class="mono">ozon_get_raw</b> и соседние).</p></details>
       </div>

@@ -13,7 +13,7 @@ launch.
     python3 install.py --with-ads      # also ask Ozon Performance (ads) keys
     python3 install.py --in-place      # do NOT copy; run from this folder (manual/dev)
     python3 install.py --print         # just print the JSON block, change nothing
-    python3 install.py --wb-token T --ozon-client-id ID --ozon-api-key KEY
+    python3 install.py --keys-only --cabinet NAME
 
 Re-running is safe: it refreshes the app copy and the two entries, leaving
 everything else alone.
@@ -21,6 +21,8 @@ everything else alone.
 from __future__ import annotations
 
 import argparse
+import getpass
+import warnings
 import json
 import os
 import shutil
@@ -137,10 +139,17 @@ def save_cabinet(cabinet: str, wb_token: str, oid: str, okey: str,
                           make_active=True)
 
 
-def _ask(prompt: str, current: str) -> str:
+def _ask(prompt: str, current: str, *, secret: bool = True) -> str:
     if current:
         return current
     try:
+        if secret and sys.stdin and sys.stdin.isatty():
+            with warnings.catch_warnings():
+                warnings.simplefilter("error", getpass.GetPassWarning)
+                try:
+                    return getpass.getpass(prompt).strip()
+                except getpass.GetPassWarning:
+                    raise SystemExit("Cannot hide input. Use a private terminal.") from None
         return input(prompt).strip()
     except EOFError:
         return ""
@@ -156,8 +165,7 @@ def claude_code_commands() -> str:
         f'claude mcp add ozon-perf -- "{py}" "{SERVE}" ozon-perf\n'
         f'claude mcp add yandex-market -- "{py}" "{SERVE}" yandex\n'
         f'claude mcp add avito -- "{py}" "{SERVE}" avito\n'
-        "# then add a cabinet from chat: ozon_add_cabinet / wb_add_cabinet, "
-        "or re-run: python3 install.py"
+        "# add a cabinet locally: python3 install.py --keys-only --cabinet NAME"
     )
 
 
@@ -322,12 +330,18 @@ def main() -> None:
     ap.add_argument("--in-place", action="store_true",
                     help="do NOT copy to the canonical dir; point the config at "
                          "this folder (manual/dev use — the folder must not move)")
+    ap.add_argument("--keys-only", action="store_true",
+                    help="prompt locally for keys without installing or changing client config")
     args = ap.parse_args()
+    if args.keys_only and (args.print_only or args.client or args.claude_code or args.config):
+        ap.error("--keys-only cannot be combined with client configuration options")
+    if args.keys_only and not (sys.stdin and sys.stdin.isatty()):
+        ap.error("--keys-only requires a private interactive terminal")
 
     # Canonical install: copy the app to a stable home and point config there.
     # --print and --in-place keep the in-folder path (no copy).
     global SERVE
-    if args.print_only or args.in_place:
+    if args.print_only or args.in_place or args.keys_only:
         SERVE = HERE / "serve.py"
     else:
         SERVE = install_app(HERE, APP_DIR)
@@ -400,8 +414,8 @@ def main() -> None:
     #     skipped when stdin is piped / non-interactive, e.g. CI).
     if sys.stdin and sys.stdin.isatty():
         n = 2
-        while _ask("\nAdd another shop? (y/N): ", "").lower() in ("y", "yes", "д", "да"):
-            cab = _ask("  Shop (cabinet) name: ", "") or f"shop{n}"
+        while _ask("\nAdd another shop? (y/N): ", "", secret=False).lower() in ("y", "yes", "д", "да"):
+            cab = _ask("  Shop (cabinet) name: ", "", secret=False) or f"shop{n}"
             w2 = _ask("  Wildberries API token (Enter to skip): ", "")
             o2 = _ask("  Ozon Client-Id (Enter to skip): ", "")
             k2 = _ask("  Ozon Api-Key (Enter to skip): ", "")
@@ -411,6 +425,14 @@ def main() -> None:
             save_cabinet(cab, w2, o2, k2, "", "", y2, a2, s2)
             print(f"  ✅ Cabinet '{cab}' saved.")
             n += 1
+
+    saved = [s for s, v in (("WB", wb), ("Ozon", oid and okey),
+                            ("Ozon-Perf", perf_id and perf_secret),
+                            ("Yandex Market", ym_key),
+                            ("Avito", avito_id and avito_secret)) if v]
+    print(f"✅ Cabinet '{args.cabinet}' saved for: {', '.join(saved) or '(nothing — keys skipped)'}")
+    if args.keys_only:
+        return
 
     # 2) write the (secret-free) server entries to the target client config(s)
     if client == "opencode":
@@ -431,15 +453,9 @@ def main() -> None:
         print(f"   • {cfg_path}")
     crumb = write_breadcrumb(targets, entries, SERVE, HERE)
     print(f"✅ Install record → {crumb} (verify after restart, no secrets)")
-    saved = [s for s, v in (("WB", wb), ("Ozon", oid and okey),
-                            ("Ozon-Perf", perf_id and perf_secret),
-                            ("Yandex Market", ym_key),
-                            ("Avito", avito_id and avito_secret)) if v]
-    print(f"✅ Cabinet '{args.cabinet}' saved for: {', '.join(saved) or '(nothing — keys skipped)'}")
     print("\n👉 Restart Claude / Cowork. First launch auto-installs dependencies, "
           "then the tools appear.")
-    print("   Add another shop later: re-run with --cabinet shop2, or in chat say "
-          "'add an Ozon cabinet' (ozon_add_cabinet). Switch with ozon_use_cabinet.")
+    print("   Add another shop later: re-run with --cabinet shop2. Switch with ozon_use_cabinet.")
 
 
 if __name__ == "__main__":

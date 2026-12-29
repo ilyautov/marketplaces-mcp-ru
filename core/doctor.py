@@ -156,8 +156,7 @@ def format_table(reports: Sequence[ServiceReport], live: bool) -> str:
     if incomplete:
         lines.append("Complete the missing fields in the active cabinet or switch cabinets.")
     elif not ready:
-        lines.append("No credentials found for any marketplace. Run install.py, "
-                     "or say «добавь кабинет» in chat (*_add_cabinet). "
+        lines.append("No credentials found for any marketplace. Run install.py locally. "
                      "Nothing is broken — the servers just have nowhere to log in.")
     if live and any(r.live == "fail" for r in reports):
         lines.append("A live probe failed: the key is present but the marketplace "

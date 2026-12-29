@@ -2,20 +2,14 @@
 
 MCP server for **Wildberries, Ozon, Yandex Market and Avito** seller APIs: 1072 schema-driven methods, Russian-language search, a safety gate on every write. This npm package is a thin launcher: the server is Python and lives on PyPI as `marketplaces-mcp-ru`; `npx` fetches `uv` once (verified download from the official uv release) and runs the pinned PyPI version. No Python setup on your side.
 
+Only the user enters keys in a private local terminal using `python3 install.py --keys-only --cabinet NAME` from the release ZIP. This replaces credentials and activates the named cabinet. Never ask for keys, inspect the store, observe entry or pass secrets via commands, config or chat. Chat history may retain secrets. Legacy `*_set_key` and `*_add_cabinet` deny by default. Do not call them. Use `*_list_cabinets` and `*_use_cabinet` for existing cabinets.
+
 ```json
 {
   "mcpServers": {
     "marketplaces-ru": {
       "command": "npx",
-      "args": ["-y", "marketplaces-mcp-ru"],
-      "env": {
-        "WB_API_TOKEN": "...",
-        "OZON_CLIENT_ID": "...",
-        "OZON_API_KEY": "...",
-        "YANDEX_MARKET_API_KEY": "...",
-        "AVITO_CLIENT_ID": "...",
-        "AVITO_CLIENT_SECRET": "..."
-      }
+      "args": ["-y", "marketplaces-mcp-ru"]
     }
   }
 }
