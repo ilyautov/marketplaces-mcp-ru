@@ -186,6 +186,10 @@ Check against the marketplaces' live docs:
 - **Yandex Market and Avito (new in 0.5.0)** — catalogs come from the official OpenAPI documents and the typed tools follow the spec, but there has been no live run against real accounts yet. Field-name mistakes are possible; `describe_method` and the raw tools let you fix a request on the spot.
 - **Active cabinet.** Environment variables are used only when no cabinet is selected. If the active cabinet is incomplete, `doctor` shows its name and the missing fields. Fill them in or switch cabinets.
 
+## Acknowledgements
+
+- **Nadav Alkaslassy** — for discovering and responsibly disclosing a security issue in MCP credential management, addressed in [v0.10.1](https://github.com/ilyautov/marketplaces-mcp-ru/releases/tag/v0.10.1).
+
 ## License
 
 MIT. Free and open source. Found a bug? Open an [issue](https://github.com/ilyautov/marketplaces-mcp-ru/issues) — but never put real keys or account data in it.
