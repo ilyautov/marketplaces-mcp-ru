@@ -18,7 +18,7 @@
 | **Авито** | [avito.ru](https://www.avito.ru/professionals/api) → Для бизнеса → Интеграции → API | **client_id** и **client_secret** |
 
 Ключи хранятся **только на вашем компьютере** (`~/.marketplace-mcp/cabinets.json`,
-права 600). Они никогда не попадают в репозиторий, в конфиг Claude или к нам.
+права 600). Введённый в чат ключ может сохраниться в истории.
 Можно начать с одного маркетплейса — остальные добавите позже.
 
 ---
@@ -85,11 +85,8 @@ python3 install.py --client codex            # печатает `codex mcp add`
 python3 install.py --client opencode         # пишет ~/.config/opencode/opencode.json
 ```
 
-Ключи можно передать без интерактива:
-```bash
-python3 install.py --wb-token TOKEN \
-                   --ozon-client-id ID --ozon-api-key KEY
-```
+Для ввода или замены ключей самостоятельно запустите в приватном терминале `python3 install.py --keys-only --cabinet NAME`. Не передавайте секреты агенту или в аргументах команд.
+
 Только посмотреть конфиг-блок, ничего не меняя:
 ```bash
 python3 install.py --print

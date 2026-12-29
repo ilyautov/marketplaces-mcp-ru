@@ -8,7 +8,7 @@ Everything here is also in `README.md` / `QUICKSTART.md`; this is the short path
 `marketplaces-mcp-ru` is a Python MCP server that connects an assistant to the
 **seller** accounts of Wildberries and Ozon through their official Seller APIs
 (sales, stocks, prices, finance, reviews). It needs the seller's own API keys;
-without keys it starts but every call reports `missing credentials`.
+without keys it starts but authenticated calls report `missing credentials`.
 
 ## Fastest install (no clone)
 
@@ -19,21 +19,15 @@ No prerequisites with npm: the launcher fetches `uv` and the pinned PyPI version
   "mcpServers": {
     "marketplaces-ru": {
       "command": "npx",
-      "args": ["-y", "marketplaces-mcp-ru"],
-      "env": {
-        "WB_API_TOKEN": "<wildberries seller token, optional>",
-        "OZON_CLIENT_ID": "<ozon client id, optional>",
-        "OZON_API_KEY": "<ozon api key, optional>",
-        "YANDEX_MARKET_API_KEY": "<yandex market api key, optional>",
-        "AVITO_CLIENT_ID": "<avito client id, optional>",
-        "AVITO_CLIENT_SECRET": "<avito client secret, optional>"
-      }
+      "args": ["-y", "marketplaces-mcp-ru"]
     }
   }
 }
 ```
 
-Leave out the variables for marketplaces the user does not sell on. Ozon
+Only the user enters keys in a private local terminal using `python3 install.py --keys-only --cabinet NAME` from the release ZIP. This replaces credentials and activates the named cabinet. Never ask for keys, inspect the store, observe entry or pass secrets via commands, config or chat. Chat history may retain secrets. Legacy `*_set_key` and `*_add_cabinet` deny by default. Do not call them. Use `*_list_cabinets` and `*_use_cabinet` for existing cabinets.
+
+Ozon
 Performance (ads) is optional: `OZON_PERF_CLIENT_ID` + `OZON_PERF_CLIENT_SECRET`.
 Yandex Market: `YANDEX_MARKET_API_KEY` (partner.market.yandex.ru → Settings → API access).
 Avito: `AVITO_CLIENT_ID` + `AVITO_CLIENT_SECRET` (avito.ru → For business → Integrations → API).
@@ -46,8 +40,7 @@ Docker alternative (same env vars):
     "marketplaces-ru": {
       "command": "docker",
       "args": ["run", "-i", "--rm", "-e", "WB_API_TOKEN", "-e", "OZON_CLIENT_ID", "-e", "OZON_API_KEY",
-               "ghcr.io/ilyautov/marketplaces-mcp-ru:latest"],
-      "env": { "WB_API_TOKEN": "...", "OZON_CLIENT_ID": "...", "OZON_API_KEY": "..." }
+               "ghcr.io/ilyautov/marketplaces-mcp-ru:latest"]
     }
   }
 }
@@ -75,7 +68,7 @@ npx -y marketplaces-mcp-ru doctor --live   # plus one real read call per marketp
 ```
 
 Exit code 0 means every configured marketplace answered. Exit code 1 with
-"no credentials" means keys are missing — ask the user for them, do not guess.
+"no credentials" means keys are missing — direct the user to the local installer.
 
 ## Where the user gets keys
 

@@ -217,3 +217,22 @@ def test_print_only_keeps_stdout_json_and_warns_on_stderr(monkeypatch, capsys):
     assert "mcpServers" in data
     assert "current folder" in cap.err.lower()
     assert str(install.APP_DIR) in cap.err
+
+
+def test_keys_only_private_prompt_without_app_or_config(monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["install.py", "--keys-only", "--cabinet", "shop"])
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
+    answers = iter(["synthetic", "", "", "", ""])
+    monkeypatch.setattr(install.getpass, "getpass", lambda prompt: next(answers))
+    monkeypatch.setattr("builtins.input", lambda prompt: "")
+    saved = []
+    monkeypatch.setattr(install, "save_cabinet", lambda *args: saved.append(args))
+    monkeypatch.setattr(install, "install_app", lambda *args: pytest.fail("app changed"))
+    monkeypatch.setattr(install, "merge_into_config", lambda *args: pytest.fail("config changed"))
+    install.main()
+    assert saved[0][:2] == ("shop", "synthetic")
+    assert "synthetic" not in capsys.readouterr().out
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: False)
+    with pytest.raises(SystemExit, match="2"):
+        install.main()
+    assert len(saved) == 1

@@ -35,6 +35,7 @@ from mcp.server.fastmcp import FastMCP
 
 from .client import MarketplaceClient
 from .errors import make_error
+from .key_confirmation import confirm_locally, dialog_enabled
 from .paginate import fetch_all as _fetch_all
 from .registry import Catalog
 from .safety import check_gate, infer_safety
@@ -114,8 +115,7 @@ def register_generic_tools(
             "source": source,  # cabinet name, "env", or "none"
             "cabinets": cabinets["cabinets"],
             "missing_fields": missing,
-            "hint": (f"Add a cabinet with {svc}_add_cabinet, switch with "
-                     f"{svc}_use_cabinet, or run install.py."),
+            "hint": (f"Run install.py locally to add keys. Switch with {svc}_use_cabinet."),
             "where_to_get_keys": key_help,
         })
 
@@ -577,11 +577,8 @@ def _consent_block(svc: str, consent: bool) -> Optional[dict]:
     return {
         "error": "consent_required",
         "message": (
-            "This puts the API key into the chat transcript (the provider keeps "
-            "chat history). If that's acceptable — use a scoped key and rotate it "
-            "if exposed — call again with i_understand_key_goes_to_chat=true. "
-            f"Safer alternative (key never enters chat): run the installer "
-            f"(install.py / double-click)."),
+            "Use install.py locally. Chat can retain the key in its history. "
+            "Acknowledging this risk does not grant local approval."),
         "safe_alternative": "installer",
     }
 
@@ -601,9 +598,23 @@ async def _store_key_core(*, config, catalog: Optional[Catalog],
                 "message": f"Missing required field(s): {', '.join(missing)}.",
                 "fields_needed": config.fields}
     clean = {f: str(credentials[f]) for f in config.fields}
+    blocked = {
+        "error": "local_confirmation_required",
+        "message": "No local approval. Use install.py locally. Do not send keys in chat.",
+        "safe_alternative": "installer",
+    }
+    if not dialog_enabled():
+        return blocked
+    # Freeze the target before approval. Never re-resolve the active cabinet
+    # after the dialog or network call. Auto-naming needs a second decision.
+    target = cabinet or config.store.list_cabinets(config.name).get("active") or None
+    if not await confirm_locally(config.name, target, lookup=True):
+        return blocked
     shop = await fetch_shop_name(catalog, client, clean)
-    active = config.store.list_cabinets(config.name).get("active")
-    target = cabinet or active or shop or "main"
+    if target is None:
+        target = shop or "main"
+        if not await confirm_locally(config.name, target, lookup=False):
+            return blocked
     config.store.add_cabinet(config.name, target, clean, make_active=True)
     info = config.store.list_cabinets(config.name)
     return {
@@ -645,25 +656,21 @@ def register_cabinet_tools(mcp: FastMCP, *, svc: str, client: MarketplaceClient,
     @tool(
         name=f"{svc}_add_cabinet",
         annotations={"title": f"{svc.upper()} add cabinet",
-                     "readOnlyHint": False, "destructiveHint": False,
-                     "idempotentHint": True, "openWorldHint": False},
+                     "readOnlyHint": False, "destructiveHint": True,
+                     "idempotentHint": False, "openWorldHint": True},
     )
     async def add_cabinet(credentials: dict, name: str = "",
                           i_understand_key_goes_to_chat: bool = False) -> str:
-        """Add or update a cabinet (a named set of API credentials), from chat.
+        """Replace or add credentials and activate a cabinet. Prefer local install.py.
 
-        ⚠️ This puts the key into the chat transcript — requires
-        i_understand_key_goes_to_chat=true. The terminal-free safe alternative is
-        the installer (install.py / double-click), where the key never enters chat.
+        Do not request secrets in chat. This legacy path exposes the key to chat
+        history and may send it to the marketplace for shop lookup. Requires
+        separate local desktop approval. The chat flag cannot grant approval.
 
         Args:
-            credentials: dict with the required fields for this service
-                ({fields}). For Ozon: {{"client_id": "...", "api_key": "..."}};
-                for WB: {{"token": "..."}}.
-            name: optional label. If omitted, the cabinet is named after the real
-                shop name fetched from the marketplace (falls back to "main").
-            i_understand_key_goes_to_chat: must be true to proceed.
-        Saved to ~/.marketplace-mcp/cabinets.json (local, chmod 600), never echoed.
+            credentials: required service fields (see {svc}_list_cabinets).
+            name: target cabinet, defaults to active, then shop name or "main".
+            i_understand_key_goes_to_chat: required transcript acknowledgement.
         """
         res = await _store_key_core(
             config=config, catalog=catalog, client=client,
@@ -674,27 +681,21 @@ def register_cabinet_tools(mcp: FastMCP, *, svc: str, client: MarketplaceClient,
     @tool(
         name=f"{svc}_set_key",
         annotations={"title": f"{svc.upper()} set / rotate key",
-                     "readOnlyHint": False, "destructiveHint": False,
-                     "idempotentHint": True, "openWorldHint": False},
+                     "readOnlyHint": False, "destructiveHint": True,
+                     "idempotentHint": False, "openWorldHint": True},
     )
     async def set_key(credentials: dict, cabinet: str = "",
                       i_understand_key_goes_to_chat: bool = False) -> str:
-        """Change / rotate the API key from chat (e.g. the old one expired or
-        leaked).
+        """Replace or add credentials and activate a cabinet. Prefer local install.py.
 
-        ⚠️ The key goes into the chat transcript — requires
-        i_understand_key_goes_to_chat=true. The safe, terminal-free alternative
-        is the installer, where the key never enters chat. Use a scoped key and
-        rotate it in the seller cabinet if it was exposed.
+        Do not request secrets in chat. This legacy path exposes the key to chat
+        history and may send it to the marketplace for shop lookup. Requires
+        separate local desktop approval. The chat flag cannot grant approval.
 
         Args:
-            credentials: dict with the required fields ({fields}).
-            cabinet: which cabinet to update. Default: the active one (so "my key
-                expired" just works). If there is none, the cabinet is named from
-                the marketplace's shop name, else "main".
-            i_understand_key_goes_to_chat: must be true to proceed.
-        On success the key is validated against the marketplace and the shop name
-        is reported. Saved locally (chmod 600), never echoed back.
+            credentials: required service fields (see {svc}_list_cabinets).
+            cabinet: target cabinet, defaults to active, then shop name or "main".
+            i_understand_key_goes_to_chat: required transcript acknowledgement.
         """
         res = await _store_key_core(
             config=config, catalog=catalog, client=client,

@@ -47,14 +47,18 @@ Not sure where to start? Say "what can you do with my account". The agent will s
 
 You can use the connector in your business and modify it for free under the [MIT license](LICENSE). No AI Frontier subscription is required. Choose an installation method below or follow the [step-by-step guide in Russian](QUICKSTART.md).
 
-1. **Ask your AI (no terminal).** Open Claude or Cowork and say "install the WB + Ozon MCP". The agent walks the bundled `marketplace-mcp-install/`. In the Cowork sandbox the final click stays with you; in Claude Code it installs fully on its own.
+1. **Ask your AI (no terminal).** Open Claude or Cowork and say "install the WB + Ozon MCP". The agent walks the bundled `marketplace-mcp-install/`. Enter keys yourself in the local installer.
 2. **Download and click.** Grab `marketplaces-mcp-ru-v<version>.zip` from [GitHub Releases](https://github.com/ilyautov/marketplaces-mcp-ru/releases), unzip, double-click `install.command` (macOS) / `install.bat` (Windows), paste your keys. On Windows the installer can fetch Python via winget if it's missing.
 3. **Terminal.** `git clone https://github.com/ilyautov/marketplaces-mcp-ru`, then `python3 install.py --client <your-client>` (`claude-desktop`, `claude-code`, `codex` or `opencode`).
-4. **npm / PyPI.** `npx -y marketplaces-mcp-ru` — the install line every MCP client documents; no Python setup, the npm launcher fetches `uv` and the pinned PyPI version itself. `uvx marketplaces-mcp-ru` runs the combined WB + Ozon + Ozon Performance + Yandex Market + Avito server straight from PyPI; `wb-mcp` / `ozon-mcp` / `ozon-perf-mcp` / `yandex-mcp` / `avito-mcp` run a single service. Keys via env vars or `*_add_cabinet` from chat.
+4. **npm / PyPI.** `npx -y marketplaces-mcp-ru` — the install line every MCP client documents; no Python setup, the npm launcher fetches `uv` and the pinned PyPI version itself. `uvx marketplaces-mcp-ru` runs the combined WB + Ozon + Ozon Performance + Yandex Market + Avito server straight from PyPI; `wb-mcp` / `ozon-mcp` / `ozon-perf-mcp` / `yandex-mcp` / `avito-mcp` run a single service. Configure keys locally with environment variables or the installer.
 5. **VS Code / Cursor, one click.** The install badges at the top open the editor and add `uvx marketplaces-mcp-ru` to its MCP config; VS Code prompts for the keys, Cursor opens the JSON for you to fill in.
-6. **Docker.** `docker run -i --rm -e WB_API_TOKEN=… -e OZON_CLIENT_ID=… -e OZON_API_KEY=… ghcr.io/ilyautov/marketplaces-mcp-ru` — the same combined server over stdio, no Python on the host. This image is what the [MCP Registry](https://registry.modelcontextprotocol.io/) lists as the OCI package. For HTTP on the local machine add `-e MCP_TRANSPORT=http -e MCP_HTTP_HOST=0.0.0.0 -e MCP_HTTP_ALLOWED_HOSTS=localhost:8000,127.0.0.1:8000 -p 127.0.0.1:8000:8000` and the server listens on `http://localhost:8000/mcp` (Streamable HTTP). HTTP mode has no auth of its own — keep it behind a proxy or firewall.
+6. **Docker.** `docker run -i --rm -e WB_API_TOKEN -e OZON_CLIENT_ID -e OZON_API_KEY ghcr.io/ilyautov/marketplaces-mcp-ru` — the same combined server over stdio, no Python on the host. This image is what the [MCP Registry](https://registry.modelcontextprotocol.io/) lists as the OCI package. For HTTP on the local machine add `-e MCP_TRANSPORT=http -e MCP_HTTP_HOST=0.0.0.0 -e MCP_HTTP_ALLOWED_HOSTS=localhost:8000,127.0.0.1:8000 -p 127.0.0.1:8000:8000` and the server listens on `http://localhost:8000/mcp` (Streamable HTTP). HTTP mode has no auth of its own — keep it behind a proxy or firewall.
 
-You need Python 3.10+. Dependencies install themselves into a local `.venv` on first run, so there's no `pip install` or manual JSON editing — all you provide are the keys. Several stores can be connected and switched from chat (`*_add_cabinet` / `*_use_cabinet`).
+You need Python 3.10+. Dependencies install themselves into a local `.venv` on first run, so there's no `pip install` or manual JSON editing — all you provide are the keys. To add or replace keys locally, run `python3 install.py --keys-only --cabinet NAME` (add `--with-ads` for Ozon Performance). Switch stores with `*_use_cabinet`.
+
+Refresh `~/.marketplace-mcp/app` by rerunning the new installer for the same client and restarting it. `--keys-only` only updates credentials and the active cabinet.
+
+Keep keys out of chat and command arguments. Legacy `*_add_cabinet` and `*_set_key` calls are blocked before marketplace lookup by default. Local stdio servers can opt into `MARKETPLACE_MCP_KEY_DIALOG=1`. Each call requires approval in a Tk dialog on the server desktop. Auto-naming requires separate approvals for lookup and storage. An unavailable dialog or a 60-second timeout means denial.
 
 **Where to get keys.** Wildberries: seller.wildberries.ru → Settings → API access. Ozon: seller.ozon.ru → Settings → API keys. Yandex Market: partner.market.yandex.ru → Settings → API access (Api-Key). Avito: avito.ru → For business → Integrations → API (client_id + client_secret). Keys are stored locally in `~/.marketplace-mcp/cabinets.json` (`chmod 600`) and never written to the client config or printed into the chat.
 
@@ -163,7 +167,7 @@ Most useful contributions: battle-verifying HTTP verbs (paths are reliable, verb
 
 **Do I need to code?** No. There's an "ask your AI" install and a double-click install. No `pip install`, no JSON editing — dependencies install themselves, you just provide an API key.
 
-**Is it safe? Where do keys go?** The server runs where your agent runs — locally. Keys live in `~/.marketplace-mcp/cabinets.json` (`chmod 600`), never in the repo or the chat. Any change to your account (price, stock) happens only with your confirmation.
+**Is it safe? Where do keys go?** The server runs where your agent runs — locally. Keys live in `~/.marketplace-mcp/cabinets.json` (`chmod 600`), and keys pasted into chat may remain in its history. Any change to your account (price, stock) happens only with your confirmation.
 
 **How is this better than scrapers and browser bots?** It's the direct Seller API by token, not page scraping: no captcha, no blocks, structured data — plus protection against accidentally changing a price or stock level.
 
