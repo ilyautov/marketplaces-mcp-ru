@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>API Ozon Seller: как получить ключ, карта методов и частые ошибки</title>
-<meta name="description" content="Как получить Client-Id и Api-Key в кабинете Ozon Seller, что умеет Seller API и Performance API, карта из 536 методов по темам и разбор частых ошибок: 401, 404 при дрейфе версий, 405 на импортированных методах.">
+<meta name="description" content="Как получить Client-Id и Api-Key в кабинете Ozon Seller, что умеет Seller API и Performance API, карта из 503 методов по темам и разбор частых ошибок: 401, 404 при дрейфе версий, 405 на импортированных методах.">
 <meta property="og:title" content="API Ozon Seller: как получить ключ, карта методов и частые ошибки">
-<meta property="og:description" content="Как получить Client-Id и Api-Key в кабинете Ozon Seller, что умеет Seller API и Performance API, карта из 536 методов по темам и разбор частых ошибок: 401, 404 при дрейфе версий, 405 на импортированных методах.">
+<meta property="og:description" content="Как получить Client-Id и Api-Key в кабинете Ozon Seller, что умеет Seller API и Performance API, карта из 503 методов по темам и разбор частых ошибок: 401, 404 при дрейфе версий, 405 на импортированных методах.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://marketplaces-mcp-ru.aifrontier.tech/ozon-api.html">
 <meta property="og:image" content="https://marketplaces-mcp-ru.aifrontier.tech/assets/social-preview.png">
@@ -71,7 +71,7 @@
       "name": "Сколько методов Ozon поддерживает marketplaces-mcp-ru?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Всего 536 методов. Из них 491 метод Seller API и 45 методов Performance API. Каждый со схемой параметров и пометкой чтение, запись или необратимое действие."
+        "text": "Всего 503 метода. Из них 458 методов Seller API и 45 методов Performance API. Каждый со схемой параметров и пометкой чтение, запись или необратимое действие."
       }
     },
     {
@@ -168,30 +168,30 @@
         <p>Seller API и Performance API приведены отдельно. Ozon использует POST и для чтения. Например, /v1/report/list читает список отчётов, а /v1/report/create создаёт отчёт.</p>
       </div>
       <table class="mtable themes">
-        <caption>Методы Seller API (491)</caption>
+        <caption>Методы Seller API (458)</caption>
         <thead><tr><th scope="col">Раздел</th><th scope="col" class="num">Всего</th><th scope="col" class="num">Чтение</th><th scope="col" class="num">Запись</th><th scope="col" class="num">Необратимые</th></tr></thead>
         <tbody>
-        <tr><th scope="row">Заказы FBS и доставка</th><td class="num" data-label="Всего">122</td><td class="num" data-label="Чтение">43</td><td class="num" data-label="Запись">77</td><td class="num" data-label="Необратимые">2</td></tr>
-        <tr><th scope="row">Заказы FBO и склады</th><td class="num" data-label="Всего">80</td><td class="num" data-label="Чтение">48</td><td class="num" data-label="Запись">29</td><td class="num" data-label="Необратимые">3</td></tr>
-        <tr><th scope="row">Товары и карточки</th><td class="num" data-label="Всего">61</td><td class="num" data-label="Чтение">35</td><td class="num" data-label="Запись">24</td><td class="num" data-label="Необратимые">2</td></tr>
-        <tr><th scope="row">Кросс-док FBP</th><td class="num" data-label="Всего">48</td><td class="num" data-label="Чтение">17</td><td class="num" data-label="Запись">28</td><td class="num" data-label="Необратимые">3</td></tr>
-        <tr><th scope="row">Акции и продвижение</th><td class="num" data-label="Всего">35</td><td class="num" data-label="Чтение">13</td><td class="num" data-label="Запись">20</td><td class="num" data-label="Необратимые">2</td></tr>
-        <tr><th scope="row">Отзывы, вопросы и чаты</th><td class="num" data-label="Всего">32</td><td class="num" data-label="Чтение">13</td><td class="num" data-label="Запись">17</td><td class="num" data-label="Необратимые">2</td></tr>
-        <tr><th scope="row">Возвраты и отмены</th><td class="num" data-label="Всего">31</td><td class="num" data-label="Чтение">12</td><td class="num" data-label="Запись">19</td><td class="num" data-label="Необратимые">0</td></tr>
-        <tr><th scope="row">Финансы и отчёты</th><td class="num" data-label="Всего">27</td><td class="num" data-label="Чтение">12</td><td class="num" data-label="Запись">15</td><td class="num" data-label="Необратимые">0</td></tr>
-        <tr><th scope="row">Кабинет и служебное</th><td class="num" data-label="Всего">22</td><td class="num" data-label="Чтение">12</td><td class="num" data-label="Запись">9</td><td class="num" data-label="Необратимые">1</td></tr>
+        <tr><th scope="row">Заказы FBS и доставка</th><td class="num" data-label="Всего">123</td><td class="num" data-label="Чтение">46</td><td class="num" data-label="Запись">74</td><td class="num" data-label="Необратимые">3</td></tr>
+        <tr><th scope="row">Заказы FBO и склады</th><td class="num" data-label="Всего">66</td><td class="num" data-label="Чтение">42</td><td class="num" data-label="Запись">22</td><td class="num" data-label="Необратимые">2</td></tr>
+        <tr><th scope="row">Товары и карточки</th><td class="num" data-label="Всего">57</td><td class="num" data-label="Чтение">32</td><td class="num" data-label="Запись">22</td><td class="num" data-label="Необратимые">3</td></tr>
+        <tr><th scope="row">Кросс-док FBP</th><td class="num" data-label="Всего">48</td><td class="num" data-label="Чтение">16</td><td class="num" data-label="Запись">29</td><td class="num" data-label="Необратимые">3</td></tr>
+        <tr><th scope="row">Акции и продвижение</th><td class="num" data-label="Всего">34</td><td class="num" data-label="Чтение">13</td><td class="num" data-label="Запись">19</td><td class="num" data-label="Необратимые">2</td></tr>
+        <tr><th scope="row">Отзывы, вопросы и чаты</th><td class="num" data-label="Всего">33</td><td class="num" data-label="Чтение">12</td><td class="num" data-label="Запись">18</td><td class="num" data-label="Необратимые">3</td></tr>
+        <tr><th scope="row">Финансы и отчёты</th><td class="num" data-label="Всего">26</td><td class="num" data-label="Чтение">10</td><td class="num" data-label="Запись">16</td><td class="num" data-label="Необратимые">0</td></tr>
+        <tr><th scope="row">Возвраты и отмены</th><td class="num" data-label="Всего">22</td><td class="num" data-label="Чтение">10</td><td class="num" data-label="Запись">12</td><td class="num" data-label="Необратимые">0</td></tr>
         <tr><th scope="row">Цены и остатки</th><td class="num" data-label="Всего">20</td><td class="num" data-label="Чтение">10</td><td class="num" data-label="Запись">10</td><td class="num" data-label="Необратимые">0</td></tr>
-        <tr><th scope="row">Аналитика</th><td class="num" data-label="Всего">13</td><td class="num" data-label="Чтение">12</td><td class="num" data-label="Запись">1</td><td class="num" data-label="Необратимые">0</td></tr>
+        <tr><th scope="row">Кабинет и служебное</th><td class="num" data-label="Всего">20</td><td class="num" data-label="Чтение">11</td><td class="num" data-label="Запись">8</td><td class="num" data-label="Необратимые">1</td></tr>
+        <tr><th scope="row">Аналитика</th><td class="num" data-label="Всего">9</td><td class="num" data-label="Чтение">8</td><td class="num" data-label="Запись">1</td><td class="num" data-label="Необратимые">0</td></tr>
         </tbody>
-        <tfoot><tr><th scope="row">Итого</th><td class="num" data-label="Всего">491</td><td class="num" data-label="Чтение">227</td><td class="num" data-label="Запись">249</td><td class="num" data-label="Необратимые">15</td></tr></tfoot>
+        <tfoot><tr><th scope="row">Итого</th><td class="num" data-label="Всего">458</td><td class="num" data-label="Чтение">210</td><td class="num" data-label="Запись">231</td><td class="num" data-label="Необратимые">17</td></tr></tfoot>
       </table>
       <table class="mtable themes">
         <caption>Performance API (реклама), 45 методов</caption>
         <thead><tr><th scope="col">Раздел</th><th scope="col" class="num">Всего</th><th scope="col" class="num">Чтение</th><th scope="col" class="num">Запись</th><th scope="col" class="num">Необратимые</th></tr></thead>
         <tbody>
-        <tr><th scope="row">Статистика рекламы</th><td class="num" data-label="Всего">16</td><td class="num" data-label="Чтение">16</td><td class="num" data-label="Запись">0</td><td class="num" data-label="Необратимые">0</td></tr>
-        <tr><th scope="row">Продвижение в поиске</th><td class="num" data-label="Всего">11</td><td class="num" data-label="Чтение">4</td><td class="num" data-label="Запись">6</td><td class="num" data-label="Необратимые">1</td></tr>
-        <tr><th scope="row">Кампании и объявления</th><td class="num" data-label="Всего">9</td><td class="num" data-label="Чтение">4</td><td class="num" data-label="Запись">5</td><td class="num" data-label="Необратимые">0</td></tr>
+        <tr><th scope="row">Статистика рекламы</th><td class="num" data-label="Всего">17</td><td class="num" data-label="Чтение">17</td><td class="num" data-label="Запись">0</td><td class="num" data-label="Необратимые">0</td></tr>
+        <tr><th scope="row">Кампании и объявления</th><td class="num" data-label="Всего">10</td><td class="num" data-label="Чтение">5</td><td class="num" data-label="Запись">5</td><td class="num" data-label="Необратимые">0</td></tr>
+        <tr><th scope="row">Продвижение в поиске</th><td class="num" data-label="Всего">9</td><td class="num" data-label="Чтение">2</td><td class="num" data-label="Запись">6</td><td class="num" data-label="Необратимые">1</td></tr>
         <tr><th scope="row">Товары в рекламе</th><td class="num" data-label="Всего">5</td><td class="num" data-label="Чтение">2</td><td class="num" data-label="Запись">2</td><td class="num" data-label="Необратимые">1</td></tr>
         <tr><th scope="row">Вендорская реклама</th><td class="num" data-label="Всего">4</td><td class="num" data-label="Чтение">4</td><td class="num" data-label="Запись">0</td><td class="num" data-label="Необратимые">0</td></tr>
         </tbody>
@@ -255,7 +255,7 @@
         <details><summary><h3>Как получить API-ключ Ozon?</h3></summary><p>seller.ozon.ru, раздел Настройки, пункт API-ключи. Ozon выдаёт пару Client-Id и Api-Key, оба нужны. Для рекламы ключи берутся отдельно, в Performance API, и авторизация там по OAuth2.</p></details>
         <details><summary><h3>Чем Seller API отличается от Performance API у Ozon?</h3></summary><p>Это два разных API с разной авторизацией и разными хостами. Seller API (api-seller.ozon.ru) отвечает за товары, заказы, цены, остатки, финансы и отзывы. Performance API (api-performance.ozon.ru) отвечает только за рекламу. Ключи одного в другом не работают.</p></details>
         <details><summary><h3>Почему API Ozon отвечает 404 на существующий метод?</h3></summary><p>Ozon дрейфует по версиям путей: список товаров на v3, атрибуты на v4, цены на v5. При 404 проверьте версию в пути раньше всего остального.</p></details>
-        <details><summary><h3>Сколько методов Ozon поддерживает marketplaces-mcp-ru?</h3></summary><p>Всего 536 методов. Из них 491 метод Seller API и 45 методов Performance API. Каждый со схемой параметров и пометкой чтение, запись или необратимое действие.</p></details>
+        <details><summary><h3>Сколько методов Ozon поддерживает marketplaces-mcp-ru?</h3></summary><p>Всего 503 метода. Из них 458 методов Seller API и 45 методов Performance API. Каждый со схемой параметров и пометкой чтение, запись или необратимое действие.</p></details>
         <details><summary><h3>Можно поставить только Ozon, без остальных маркетплейсов?</h3></summary><p>Да, для этого есть отдельный пакет ozon-mcp-ru: он поднимает один сервер Ozon, без остальных площадок. Внутри тот же код и тот же каталог, что в marketplaces-mcp-ru, они приходят зависимостью. Строка установки лежит в его репозитории.</p></details>
       </div>
     </div>

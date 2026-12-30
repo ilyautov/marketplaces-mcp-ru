@@ -51,6 +51,7 @@ class EndpointSpec:
     params: dict[str, Any] = field(default_factory=dict)
     # business-entity tags, filled at catalog load from EntityIndex (see entities.py)
     entity: list[str] = field(default_factory=list)
+    page_limit: Optional[int] = None
 
     @property
     def path_params(self) -> list[str]:

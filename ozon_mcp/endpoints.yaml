@@ -8,8 +8,8 @@ endpoints:
   scope: seller
   safety: read
   pagination: last_id
-  summary: result.total is removed 2026-11-23, read result.total_items. Paginated
-    product list. Filter by offer_id/product_id/visibility.
+  summary: result.total is removed 2026-12-07, read result.total_items. Paginated product
+    list. Filter by offer_id/product_id/visibility.
   params:
     body: '{filter:{visibility:''ALL''}, limit, last_id}'
   doc: https://docs.ozon.ru/api/seller/
@@ -144,7 +144,7 @@ endpoints:
   scope: seller
   safety: read
   pagination: cursor
-  summary: total is removed 2026-11-23, read total_items. Prices + commissions + price
+  summary: total is removed 2026-12-07, read total_items. Prices + commissions + price
     indexes (<=1000/req). v5 is current.
   params:
     body: '{filter:{visibility:''ALL''}, limit, cursor}'
@@ -193,7 +193,7 @@ endpoints:
   scope: seller
   safety: read
   pagination: cursor
-  summary: total is removed 2026-11-23, read total_items. Available + reserved quantity
+  summary: total is removed 2026-12-07, read total_items. Available + reserved quantity
     per product. v4 is current.
   params:
     body: '{filter:{visibility:''ALL''}, limit, last_id}'
@@ -230,7 +230,9 @@ endpoints:
   scope: seller
   safety: read
   pagination: cursor
-  summary: Current FBS shipments for a bounded period.
+  page_limit: 100
+  summary: 'Current FBS shipments for a bounded period. selling_price — цена реализации.
+    Предзаказ: is_preorder. Тарифы: tariffication_fact, tariffication_tariffs.'
   params:
     body: '{filter:{since,to,statuses},limit,cursor,sort_dir,with:{analytics_data,financial_data,legal_info,barcodes}}'
   doc: https://docs.ozon.ru/api/seller/#operation/PostingAPI_PostingFbsListV4
@@ -245,7 +247,8 @@ endpoints:
   path: /v3/posting/fbs/get
   scope: seller
   safety: read
-  summary: Details of a single FBS shipment.
+  summary: 'Details of a single FBS shipment. selling_price — цена реализации. Предзаказ:
+    is_preorder. Тарифы: tariffication_fact, tariffication_tariffs.'
   params:
     body: '{posting_number, with:{}}'
   doc: https://docs.ozon.ru/api/seller/
@@ -283,7 +286,8 @@ endpoints:
   scope: seller
   safety: read
   pagination: cursor
-  summary: Current FBO shipments for a bounded period.
+  page_limit: 100
+  summary: Current FBO shipments for a bounded period. selling_price — цена реализации.
   params:
     body: '{filter:{since,to,statuses},limit,cursor,sort_dir,with:{analytics_data,financial_data,legal_info}}'
   doc: https://docs.ozon.ru/api/seller/#operation/PostingAPI_PostingFboList
@@ -298,7 +302,7 @@ endpoints:
   path: /v2/posting/fbo/get
   scope: seller
   safety: read
-  summary: Details of a single FBO shipment.
+  summary: Details of a single FBO shipment. selling_price — цена реализации.
   params:
     body: '{posting_number, with:{}}'
   doc: https://docs.ozon.ru/api/seller/
@@ -322,20 +326,6 @@ endpoints:
   - метрики
   pagination: offset
   items_path: result.data
-- operation_id: ozon_stock_on_warehouses
-  section: analytics
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v2/analytics/stock_on_warehouses
-  scope: seller
-  safety: read
-  pagination: offset
-  summary: 'DEPRECATED: use /v1/analytics/stocks. FBO stock & movement per Ozon warehouse.
-    v2 (not v1).'
-  params:
-    body: '{limit, offset, warehouse_type:''ALL''}'
-  doc: https://docs.ozon.ru/api/seller/
-  items_path: result.rows
 - operation_id: ozon_turnover_stocks
   section: analytics
   method: POST
@@ -354,22 +344,6 @@ endpoints:
   - дни запаса
   pagination: offset
   items_path: items
-- operation_id: ozon_finance_realization
-  section: finance
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v2/finance/realization
-  scope: seller
-  safety: read
-  summary: Monthly realization report (sold/returned). Ready ~5th of next month. v2.
-  params:
-    body: '{month, year}'
-  doc: https://docs.ozon.ru/api/seller/
-  keywords:
-  - реализация
-  - финотчёт
-  pagination: none
-  items_path: result.rows
 - operation_id: ozon_get_product_queries
   section: analytics
   method: POST
@@ -418,46 +392,6 @@ endpoints:
   doc: https://docs.ozon.ru/api/seller/
   items_path: result.brand_certification
   pagination: page
-- operation_id: ozon_get_info
-  section: cancellations
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/conditional-cancellation/get
-  scope: seller
-  safety: read
-  summary: GetInfo (auto-imported from go-client; UNVERIFIED — confirm body/params
-    in docs).
-  doc: https://docs.ozon.ru/api/seller/
-- operation_id: ozon_list_2
-  section: cancellations
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/conditional-cancellation/list
-  scope: seller
-  safety: read
-  summary: List (auto-imported from go-client; UNVERIFIED — confirm body/params in
-    docs).
-  doc: https://docs.ozon.ru/api/seller/
-- operation_id: ozon_approve
-  section: cancellations
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/conditional-cancellation/approve
-  scope: seller
-  safety: write
-  summary: Approve (auto-imported from go-client; UNVERIFIED — confirm body/params
-    in docs).
-  doc: https://docs.ozon.ru/api/seller/
-- operation_id: ozon_reject
-  section: cancellations
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/conditional-cancellation/reject
-  scope: seller
-  safety: write
-  summary: Reject (auto-imported from go-client; UNVERIFIED — confirm body/params
-    in docs).
-  doc: https://docs.ozon.ru/api/seller/
 - operation_id: ozon_attributes_dictionary
   section: categories
   method: POST
@@ -563,18 +497,6 @@ endpoints:
   doc: https://docs.ozon.ru/api/seller/
   items_path: result.certificates
   pagination: page
-- operation_id: ozon_list_products_for_certificate
-  section: certificates
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/product/certificate/products/list
-  scope: seller
-  safety: read
-  summary: ListProductsForCertificate (auto-imported from go-client; UNVERIFIED —
-    confirm body/params in docs).
-  doc: https://docs.ozon.ru/api/seller/
-  items_path: result.items
-  pagination: page
 - operation_id: ozon_unlink_from_product
   section: certificates
   method: POST
@@ -611,17 +533,6 @@ endpoints:
   doc: https://docs.ozon.ru/api/seller/
   items_path: result
   pagination: none
-- operation_id: ozon_list_4
-  section: chats
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v2/chat/list
-  scope: seller
-  safety: read
-  summary: List (auto-imported from go-client; UNVERIFIED — confirm body/params in
-    docs).
-  doc: https://docs.ozon.ru/api/seller/
-  pagination: offset
 - operation_id: ozon_send_message
   section: chats
   method: POST
@@ -656,16 +567,6 @@ endpoints:
   doc: https://docs.ozon.ru/api/seller/
   items_path: messages
   pagination: none
-- operation_id: ozon_update
-  section: chats
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/chat/updates
-  scope: seller
-  safety: write
-  summary: Update (auto-imported from go-client; UNVERIFIED — confirm body/params
-    in docs).
-  doc: https://docs.ozon.ru/api/seller/
 - operation_id: ozon_create
   section: chats
   method: POST
@@ -700,26 +601,6 @@ endpoints:
   doc: https://docs.ozon.ru/api/seller/
   items_path: clusters
   pagination: none
-- operation_id: ozon_list_supply_requests
-  section: fbo
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v2/supply-order/list
-  scope: seller
-  safety: read
-  summary: ListSupplyRequests (auto-imported from go-client; UNVERIFIED — confirm
-    body/params in docs).
-  doc: https://docs.ozon.ru/api/seller/
-- operation_id: ozon_get_supply_request_info
-  section: fbo
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v2/supply-order/get
-  scope: seller
-  safety: read
-  summary: GetSupplyRequestInfo (auto-imported from go-client; UNVERIFIED — confirm
-    body/params in docs).
-  doc: https://docs.ozon.ru/api/seller/
 - operation_id: ozon_get_warehouse_workload
   section: fbo
   method: GET
@@ -731,26 +612,6 @@ endpoints:
     body/params in docs).
   doc: https://docs.ozon.ru/api/seller/
   pagination: none
-- operation_id: ozon_get_supply_orders_by_status
-  section: fbo
-  method: GET
-  host: api-seller.ozon.ru
-  path: /v1/supply-order/status/counter
-  scope: seller
-  safety: read
-  summary: GetSupplyOrdersByStatus (auto-imported from go-client; UNVERIFIED — confirm
-    body/params in docs).
-  doc: https://docs.ozon.ru/api/seller/
-- operation_id: ozon_get_supply_timeslots
-  section: fbo
-  method: GET
-  host: api-seller.ozon.ru
-  path: /v1/supply-order/timeslot/get
-  scope: seller
-  safety: read
-  summary: GetSupplyTimeslots (auto-imported from go-client; UNVERIFIED — confirm
-    body/params in docs).
-  doc: https://docs.ozon.ru/api/seller/
 - operation_id: ozon_update_supply_timeslot
   section: fbo
   method: POST
@@ -763,16 +624,6 @@ endpoints:
   doc: https://docs.ozon.ru/api/seller/
   items_path: errors
   pagination: none
-- operation_id: ozon_get_supply_timeslot_status
-  section: fbo
-  method: GET
-  host: api-seller.ozon.ru
-  path: /v1/supply-order/timeslot/status
-  scope: seller
-  safety: read
-  summary: GetSupplyTimeslotStatus (auto-imported from go-client; UNVERIFIED — confirm
-    body/params in docs).
-  doc: https://docs.ozon.ru/api/seller/
 - operation_id: ozon_create_pass
   section: fbo
   method: POST
@@ -785,70 +636,6 @@ endpoints:
   doc: https://docs.ozon.ru/api/seller/
   items_path: error_reasons
   pagination: none
-- operation_id: ozon_get_pass
-  section: fbo
-  method: GET
-  host: api-seller.ozon.ru
-  path: /v1/supply-order/pass/status
-  scope: seller
-  safety: read
-  summary: GetPass (auto-imported from go-client; UNVERIFIED — confirm body/params
-    in docs).
-  doc: https://docs.ozon.ru/api/seller/
-- operation_id: ozon_get_supply_content
-  section: fbo
-  method: GET
-  host: api-seller.ozon.ru
-  path: /v1/supply-order/bundle
-  scope: seller
-  safety: read
-  summary: GetSupplyContent (auto-imported from go-client; UNVERIFIED — confirm body/params
-    in docs).
-  doc: https://docs.ozon.ru/api/seller/
-- operation_id: ozon_create_supply_draft
-  section: fbo
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/draft/create
-  scope: seller
-  safety: write
-  summary: CreateSupplyDraft (auto-imported from go-client; UNVERIFIED — confirm body/params
-    in docs).
-  doc: https://docs.ozon.ru/api/seller/
-  pagination: none
-- operation_id: ozon_get_supply_draft_info
-  section: fbo
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/draft/create/info
-  scope: seller
-  safety: read
-  summary: GetSupplyDraftInfo (auto-imported from go-client; UNVERIFIED — confirm
-    body/params in docs).
-  doc: https://docs.ozon.ru/api/seller/
-  items_path: clusters
-  pagination: none
-- operation_id: ozon_create_supply_from_draft
-  section: fbo
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/draft/supply/create
-  scope: seller
-  safety: write
-  summary: CreateSupplyFromDraft (auto-imported from go-client; UNVERIFIED — confirm
-    body/params in docs).
-  doc: https://docs.ozon.ru/api/seller/
-  pagination: none
-- operation_id: ozon_get_draft_timeslots
-  section: fbo
-  method: GET
-  host: api-seller.ozon.ru
-  path: /v1/draft/timeslot/info
-  scope: seller
-  safety: read
-  summary: GetDraftTimeslots (auto-imported from go-client; UNVERIFIED — confirm body/params
-    in docs).
-  doc: https://docs.ozon.ru/api/seller/
 - operation_id: ozon_cancel_suppy_order
   section: fbo
   method: POST
@@ -956,16 +743,6 @@ endpoints:
   doc: https://docs.ozon.ru/api/seller/
   items_path: result
   pagination: none
-- operation_id: ozon_change_status_to_send_by_seller
-  section: fbs
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v2/fbs/posting/sent-by-seller
-  scope: seller
-  safety: write
-  summary: ChangeStatusToSendBySeller (auto-imported from go-client; UNVERIFIED —
-    confirm body/params in docs).
-  doc: https://docs.ozon.ru/api/seller/
 - operation_id: ozon_pass_shipment_to_shipping
   section: fbs
   method: POST
@@ -1006,9 +783,9 @@ endpoints:
   host: api-seller.ozon.ru
   path: /v5/fbs/posting/product/exemplar/status
   scope: seller
-  safety: write
-  summary: GetProductItemsCheckStatuses (auto-imported from go-client; UNVERIFIED
-    — confirm body/params in docs).
+  safety: read
+  summary: GetProductItemsCheckStatuses (auto-imported from go-client; UNVERIFIED — confirm
+    body/params in docs).
   doc: https://docs.ozon.ru/api/seller/
   items_path: products
   pagination: none
@@ -1114,16 +891,6 @@ endpoints:
   doc: https://docs.ozon.ru/api/seller/
   items_path: result
   pagination: none
-- operation_id: ozon_add_weight_for_bulk_product
-  section: fbs
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v2/posting/fbs/product/change
-  scope: seller
-  safety: write
-  summary: AddWeightForBulkProduct (auto-imported from go-client; UNVERIFIED — confirm
-    body/params in docs).
-  doc: https://docs.ozon.ru/api/seller/
 - operation_id: ozon_cancel_sending
   section: fbs
   method: POST
@@ -1250,17 +1017,6 @@ endpoints:
     body/params in docs).
   doc: https://docs.ozon.ru/api/seller/
   items_path: result
-  pagination: none
-- operation_id: ozon_set_shipping_date
-  section: fbs
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/posting/cutoff/set
-  scope: seller
-  safety: write
-  summary: SetShippingDate (auto-imported from go-client; UNVERIFIED — confirm body/params
-    in docs).
-  doc: https://docs.ozon.ru/api/seller/
   pagination: none
 - operation_id: ozon_split_order
   section: fbs
@@ -1478,27 +1234,6 @@ endpoints:
     in docs).
   doc: https://docs.ozon.ru/api/seller/
   pagination: none
-- operation_id: ozon_link
-  section: polygons
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/polygon/bind
-  scope: seller
-  safety: write
-  summary: 'DEPRECATED: use /v2/polygon/bind. Link (auto-imported from go-client;
-    UNVERIFIED — confirm body/params in docs).'
-  doc: https://docs.ozon.ru/api/seller/
-  pagination: none
-- operation_id: ozon_update_stocks
-  section: products
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/product/import/stocks
-  scope: seller
-  safety: write
-  summary: UpdateStocks (auto-imported from go-client; UNVERIFIED — confirm body/params
-    in docs).
-  doc: https://docs.ozon.ru/api/seller/
 - operation_id: ozon_create_product_by_ozon_i_d
   section: products
   method: POST
@@ -1567,26 +1302,6 @@ endpoints:
     in docs).
   doc: https://docs.ozon.ru/api/seller/
   pagination: none
-- operation_id: ozon_upload_activation_codes
-  section: products
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/product/upload_digital_codes
-  scope: seller
-  safety: write
-  summary: UploadActivationCodes (auto-imported from go-client; UNVERIFIED — confirm
-    body/params in docs).
-  doc: https://docs.ozon.ru/api/seller/
-- operation_id: ozon_status_of_uploading_activation_codes
-  section: products
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/product/upload_digital_codes/info
-  scope: seller
-  safety: read
-  summary: StatusOfUploadingActivationCodes (auto-imported from go-client; UNVERIFIED
-    — confirm body/params in docs).
-  doc: https://docs.ozon.ru/api/seller/
 - operation_id: ozon_get_markdown_info
   section: products
   method: POST
@@ -1632,29 +1347,6 @@ endpoints:
     in docs).
   doc: https://docs.ozon.ru/api/seller/
   pagination: none
-- operation_id: ozon_economy_info
-  section: products
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/product/quant/info
-  scope: seller
-  safety: read
-  summary: EconomyInfo (auto-imported from go-client; UNVERIFIED — confirm body/params
-    in docs).
-  doc: https://docs.ozon.ru/api/seller/
-  items_path: items
-  pagination: none
-- operation_id: ozon_list_economy
-  section: products
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/product/quant/list
-  scope: seller
-  safety: read
-  summary: ListEconomy (auto-imported from go-client; UNVERIFIED — confirm body/params
-    in docs).
-  doc: https://docs.ozon.ru/api/seller/
-  pagination: cursor
 - operation_id: ozon_update_price_relevance_timer
   section: products
   method: POST
@@ -1679,18 +1371,6 @@ endpoints:
   doc: https://docs.ozon.ru/api/seller/
   items_path: result
   pagination: none
-- operation_id: ozon_list_discount_requests
-  section: promotions
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/actions/discounts-task/list
-  scope: seller
-  safety: read
-  summary: 'DEPRECATED: use /v2/actions/discounts-task/list. ListDiscountRequests
-    (auto-imported from go-client; UNVERIFIED — confirm body/params in docs).'
-  doc: https://docs.ozon.ru/api/seller/
-  items_path: result
-  pagination: page
 - operation_id: ozon_approve_discount_request
   section: promotions
   method: POST
@@ -1715,36 +1395,6 @@ endpoints:
   doc: https://docs.ozon.ru/api/seller/
   items_path: result.fail_details
   pagination: none
-- operation_id: ozon_list_7
-  section: quants
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/quant/list
-  scope: seller
-  safety: read
-  summary: List (auto-imported from go-client; UNVERIFIED — confirm body/params in
-    docs).
-  doc: https://docs.ozon.ru/api/seller/
-- operation_id: ozon_get_2
-  section: quants
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/quant/get
-  scope: seller
-  safety: read
-  summary: Get (auto-imported from go-client; UNVERIFIED — confirm body/params in
-    docs).
-  doc: https://docs.ozon.ru/api/seller/
-- operation_id: ozon_ship
-  section: quants
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/quant/ship
-  scope: seller
-  safety: write
-  summary: Ship (auto-imported from go-client; UNVERIFIED — confirm body/params in
-    docs).
-  doc: https://docs.ozon.ru/api/seller/
 - operation_id: ozon_get_current_seller_rating_info
   section: rating
   method: POST
@@ -1786,22 +1436,11 @@ endpoints:
   path: /v1/report/info
   scope: seller
   safety: read
-  summary: GetReportDetails (auto-imported from go-client; UNVERIFIED — confirm body/params
-    in docs).
+  summary: Статус и файл отчёта по коду, включая отчёты реализации.
   doc: https://docs.ozon.ru/api/seller/
   pagination: none
-- operation_id: ozon_get_financial
-  section: reports
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/finance/cash-flow-statement/list
-  scope: seller
-  safety: read
-  summary: GetFinancial (auto-imported from go-client; UNVERIFIED — confirm body/params
-    in docs).
-  doc: https://docs.ozon.ru/api/seller/
-  items_path: result.details.others.items
-  pagination: page
+  params:
+    body: code
 - operation_id: ozon_get_products
   section: reports
   method: POST
@@ -1879,61 +1518,6 @@ endpoints:
     in docs).
   doc: https://docs.ozon.ru/api/seller/
   items_path: returns.available_actions
-  pagination: none
-- operation_id: ozon_reject_r_f_b_s_return
-  section: returns
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v2/returns/rfbs/reject
-  scope: seller
-  safety: write
-  summary: RejectRFBSReturn (auto-imported from go-client; UNVERIFIED — confirm body/params
-    in docs).
-  doc: https://docs.ozon.ru/api/seller/
-  pagination: none
-- operation_id: ozon_compensate_r_f_b_s_return
-  section: returns
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v2/returns/rfbs/compensate
-  scope: seller
-  safety: write
-  summary: CompensateRFBSReturn (auto-imported from go-client; UNVERIFIED — confirm
-    body/params in docs).
-  doc: https://docs.ozon.ru/api/seller/
-  pagination: none
-- operation_id: ozon_approve_r_f_b_s_return
-  section: returns
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v2/returns/rfbs/verify
-  scope: seller
-  safety: write
-  summary: ApproveRFBSReturn (auto-imported from go-client; UNVERIFIED — confirm body/params
-    in docs).
-  doc: https://docs.ozon.ru/api/seller/
-  pagination: none
-- operation_id: ozon_receive_r_f_b_s_return
-  section: returns
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v2/returns/rfbs/receive-return
-  scope: seller
-  safety: write
-  summary: ReceiveRFBSReturn (auto-imported from go-client; UNVERIFIED — confirm body/params
-    in docs).
-  doc: https://docs.ozon.ru/api/seller/
-  pagination: none
-- operation_id: ozon_refund_r_f_b_s
-  section: returns
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v2/returns/rfbs/return-money
-  scope: seller
-  safety: write
-  summary: RefundRFBS (auto-imported from go-client; UNVERIFIED — confirm body/params
-    in docs).
-  doc: https://docs.ozon.ru/api/seller/
   pagination: none
 - operation_id: ozon_is_giveout_enabled
   section: returns
@@ -2052,17 +1636,6 @@ endpoints:
     in docs).
   doc: https://docs.ozon.ru/api/seller/
   pagination: none
-- operation_id: ozon_delete_comment
-  section: reviews
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/review/comment/delete
-  scope: seller
-  safety: write
-  summary: 'DEPRECATED: use /v2/review/comment/delete. DeleteComment (auto-imported
-    from go-client; UNVERIFIED — confirm body/params in docs).'
-  doc: https://docs.ozon.ru/api/seller/
-  pagination: none
 - operation_id: ozon_list_comments
   section: reviews
   method: POST
@@ -2075,52 +1648,6 @@ endpoints:
   doc: https://docs.ozon.ru/api/seller/
   items_path: comments
   pagination: offset
-- operation_id: ozon_change_status
-  section: reviews
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/review/change-status
-  scope: seller
-  safety: write
-  summary: 'DEPRECATED: use /v2/review/change-status. ChangeStatus (auto-imported
-    from go-client; UNVERIFIED — confirm body/params in docs).'
-  doc: https://docs.ozon.ru/api/seller/
-  pagination: none
-- operation_id: ozon_count
-  section: reviews
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/review/count
-  scope: seller
-  safety: write
-  summary: 'DEPRECATED: use /v2/review/count. Count (auto-imported from go-client;
-    UNVERIFIED — confirm body/params in docs).'
-  doc: https://docs.ozon.ru/api/seller/
-  pagination: none
-- operation_id: ozon_get_3
-  section: reviews
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/review/info
-  scope: seller
-  safety: read
-  summary: 'DEPRECATED: use /v2/review/info. Get (auto-imported from go-client; UNVERIFIED
-    — confirm body/params in docs).'
-  doc: https://docs.ozon.ru/api/seller/
-  items_path: photos
-  pagination: none
-- operation_id: ozon_list_9
-  section: reviews
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/review/list
-  scope: seller
-  safety: read
-  summary: 'DEPRECATED: use /v2/review/list. List (auto-imported from go-client; UNVERIFIED
-    — confirm body/params in docs).'
-  doc: https://docs.ozon.ru/api/seller/
-  items_path: reviews
-  pagination: last_id
 - operation_id: ozon_list_competitors
   section: strategies
   method: POST
@@ -2314,6 +1841,9 @@ endpoints:
   summary: Список товаров с некорректными ОВХ
   doc: ''
   pagination: cursor
+  items_path: products
+  params:
+    body: limit (1–1000), cursor
 - operation_id: ozon_post_v1_product_placement_zone_info
   section: ProductAPI
   method: POST
@@ -2574,17 +2104,6 @@ endpoints:
   doc: ''
   items_path: errors
   pagination: none
-- operation_id: ozon_post_v1_draft_timeslot_info
-  section: FboSupplyRequest
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/draft/timeslot/info
-  scope: seller
-  safety: read
-  summary: Доступные таймслоты
-  doc: ''
-  items_path: drop_off_warehouse_timeslots
-  pagination: none
 - operation_id: ozon_post_v2_draft_create_info
   section: FboSupplyRequest
   method: POST
@@ -2595,17 +2114,6 @@ endpoints:
   summary: Получить информацию о черновике заявки на поставку
   doc: ''
   items_path: clusters
-  pagination: none
-- operation_id: ozon_post_v1_draft_supply_create_status
-  section: FboSupplyRequest
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/draft/supply/create/status
-  scope: seller
-  safety: write
-  summary: Информация о создании заявки на поставку
-  doc: ''
-  items_path: error_messages
   pagination: none
 - operation_id: ozon_post_v2_draft_timeslot_info
   section: FboSupplyRequest
@@ -2628,17 +2136,6 @@ endpoints:
   summary: Установка грузомест
   doc: ''
   items_path: errors.error_reasons
-  pagination: none
-- operation_id: ozon_post_v1_cargoes_create_info
-  section: FboSupplyRequest
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/cargoes/create/info
-  scope: seller
-  safety: read
-  summary: Получить информацию по установке грузомест
-  doc: ''
-  items_path: result.cargoes
   pagination: none
 - operation_id: ozon_post_v2_cargoes_create_info
   section: FboSupplyRequest
@@ -2679,7 +2176,7 @@ endpoints:
   host: api-seller.ozon.ru
   path: /v1/cargoes/delete/status
   scope: seller
-  safety: destructive
+  safety: read
   summary: Информация о статусе удаления грузоместа
   doc: ''
   items_path: errors.cargo_error_reasons
@@ -2734,7 +2231,7 @@ endpoints:
   host: api-seller.ozon.ru
   path: /v1/supply-order/content/update/status
   scope: seller
-  safety: write
+  safety: read
   summary: Информация о статусе редактирования товарного состава
   doc: ''
   items_path: errors
@@ -2767,7 +2264,7 @@ endpoints:
   host: api-seller.ozon.ru
   path: /v2/draft/supply/create/status
   scope: seller
-  safety: write
+  safety: read
   summary: Получить информацию о создании заявки на поставку
   doc: ''
   items_path: error_reasons
@@ -3007,38 +2504,6 @@ endpoints:
   summary: Сгенерировать отчёт по продажам товаров с маркировкой
   doc: ''
   pagination: none
-- operation_id: ozon_post_v1_analytics_average_delivery_time
-  section: AnalyticsAPI
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/analytics/average-delivery-time
-  scope: seller
-  safety: read
-  summary: Получить аналитику по среднему времени доставки
-  doc: ''
-  items_path: data
-  pagination: none
-- operation_id: ozon_post_v1_analytics_average_delivery_time_details
-  section: AnalyticsAPI
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/analytics/average-delivery-time/details
-  scope: seller
-  safety: read
-  summary: Получить детальную аналитику по среднему времени доставки
-  doc: ''
-  items_path: data
-  pagination: offset
-- operation_id: ozon_post_v1_analytics_average_delivery_time_summary
-  section: AnalyticsAPI
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/analytics/average-delivery-time/summary
-  scope: seller
-  safety: read
-  summary: Получить общую аналитику по среднему времени доставки
-  doc: ''
-  pagination: none
 - operation_id: ozon_post_v1_analytics_stocks
   section: AnalyticsAPI
   method: POST
@@ -3046,21 +2511,13 @@ endpoints:
   path: /v1/analytics/stocks
   scope: seller
   safety: read
-  summary: Получить аналитику по остаткам
+  summary: Аналитика остатков на складах Ozon вместо stock_on_warehouses.
   doc: ''
   items_path: items
   pagination: none
-- operation_id: ozon_post_v1_finance_realization_posting
-  section: FinanceAPI
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/finance/realization/posting
-  scope: seller
-  safety: read
-  summary: Позаказный отчёт о реализации товаров
-  doc: ''
-  items_path: rows
-  pagination: none
+  params:
+    body: cluster_ids[], item_tags[], macrolocal_cluster_ids[], placement_zone[], skus[],
+      turnover_grades[], unmarked_stocks_only, warehouse_ids[]
 - operation_id: ozon_post_v1_finance_document_b2b_sales
   section: FinanceAPI
   method: POST
@@ -3210,28 +2667,6 @@ endpoints:
   doc: ''
   items_path: returns_summary_report_rows
   pagination: last_id
-- operation_id: ozon_post_v1_product_stairway_discount_by_quantity_set
-  section: BetaMethod
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/product/stairway-discount/by-quantity/set
-  scope: seller
-  safety: write
-  summary: Управлять скидкой от количества
-  doc: ''
-  items_path: errors
-  pagination: none
-- operation_id: ozon_post_v1_product_stairway_discount_by_quantity_get
-  section: BetaMethod
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/product/stairway-discount/by-quantity/get
-  scope: seller
-  safety: read
-  summary: Получить информацию о скидке от количества
-  doc: ''
-  items_path: stairways
-  pagination: none
 - operation_id: ozon_post_v1_finance_balance
   section: BetaMethod
   method: POST
@@ -3239,10 +2674,12 @@ endpoints:
   path: /v1/finance/balance
   scope: seller
   safety: read
-  summary: Получить отчёт о балансе
+  summary: Баланс и движение денег. Замена cash-flow-statement/list.
   doc: ''
   items_path: cashflows.services
   pagination: none
+  params:
+    body: date_from, date_to (YYYY-MM-DD, max 30 days)
 - operation_id: ozon_post_v2_actions_discounts_task_list
   section: BetaMethod
   method: POST
@@ -4144,7 +3581,7 @@ endpoints:
   host: api-seller.ozon.ru
   path: /v1/fbp/order/direct/timeslot/edit
   scope: seller
-  safety: read
+  safety: write
   summary: Отредактировать таймслот в заявке на поставку
   doc: ''
   items_path: error_reasons
@@ -4475,11 +3912,13 @@ endpoints:
   host: api-seller.ozon.ru
   path: /v1/product/prices/details
   scope: seller
-  safety: write
-  summary: Получить подробную информацию о ценах товаров
+  safety: read
+  summary: Подробные цены для Premium Pro.
   doc: ''
   items_path: prices
   pagination: none
+  params:
+    body: skus[] (1–1000)
 - operation_id: ozon_post_v1_cancel_reason_list
   section: CancelReasonAPI
   method: POST
@@ -4594,7 +4033,7 @@ endpoints:
   host: api-seller.ozon.ru
   path: /v1/order/cancel/status
   scope: seller
-  safety: write
+  safety: read
   summary: Получить статус отмены заказа
   doc: ''
   items_path: posting_number
@@ -4626,7 +4065,7 @@ endpoints:
   host: api-seller.ozon.ru
   path: /v1/posting/cancel/status
   scope: seller
-  safety: write
+  safety: read
   summary: Проверить статус отмены отправления
   doc: ''
   items_path: posting_number
@@ -4637,11 +4076,14 @@ endpoints:
   host: api-seller.ozon.ru
   path: /v1/posting/marks
   scope: seller
-  safety: write
-  summary: Получить маркировки экземпляров из отправления
+  safety: read
+  summary: Маркировки экземпляров отправлений. Проверьте invalid_postings, issued_exemplars
+    и non_issued_exemplars.
   doc: ''
   items_path: invalid_postings
   pagination: none
+  params:
+    body: posting_numbers[]
 - operation_id: ozon_post_v2_product_pictures_import
   section: products
   method: POST
@@ -4760,13 +4202,15 @@ endpoints:
   path: /v4/posting/fbs/unfulfilled/list
   scope: seller
   safety: read
-  summary: Получить список необработанных отправлений
+  page_limit: 100
+  summary: 'Получить список необработанных отправлений selling_price — цена реализации.
+    Предзаказ: is_preorder. Тарифы: tariffication_fact, tariffication_tariffs.'
   doc: https://docs.ozon.ru/api/seller/
   pagination: cursor
   items_path: postings
   params:
-    body: '{filter:{cutoff_from,cutoff_to | delivering_date_from,delivering_date_to,
-      statuses, warehouse_ids},limit,cursor,sort_dir,with:{analytics_data,financial_data,legal_info,barcodes}}'
+    body: '{filter:{cutoff_from,cutoff_to | delivering_date_from,delivering_date_to, statuses,
+      warehouse_ids},limit,cursor,sort_dir,with:{analytics_data,financial_data,legal_info,barcodes}}'
   keywords:
   - необработанные отправления
   - заказы фбс
@@ -4977,16 +4421,7 @@ endpoints:
   path: /v1/posting/fbp/get
   scope: seller
   safety: read
-  summary: Получить информацию об отправлении по идентификатору
-  doc: ''
-- operation_id: ozon_post_v1_report_realization_posting_create
-  section: reports
-  method: POST
-  host: api-seller.ozon.ru
-  path: /v1/report/realization/posting/create
-  scope: seller
-  safety: write
-  summary: Получить позаказный отчёт о реализации товаров
+  summary: Получить информацию об отправлении по идентификатору selling_price — цена реализации.
   doc: ''
 - operation_id: ozon_post_v2_product_certification_options
   section: certificates
@@ -5213,8 +4648,13 @@ endpoints:
   path: /v1/posting/fbp/list
   scope: seller
   safety: read
-  summary: Получить список отправлений
-  doc: ''
+  pagination: cursor
+  page_limit: 100
+  items_path: postings
+  params:
+    body: filter, sort_by, sort_dir, cursor, limit
+  summary: Отправления FBP. Поле selling_price содержит цену реализации.
+  doc: https://docs.ozon.ru/api/seller/
 - operation_id: ozon_post_v1_carriage_container_create
   section: DeliveryFBS
   method: POST
@@ -5386,3 +4826,263 @@ endpoints:
   safety: read
   summary: Order code for an order created via /v2/order/create (2026-11-06).
   doc: ''
+- operation_id: ozon_post_v2_product_certificate_products_list
+  section: products
+  method: POST
+  host: api-seller.ozon.ru
+  path: /v2/product/certificate/products/list
+  scope: seller
+  safety: read
+  summary: Получить список товаров, которые привязаны к сертификату
+  doc: https://docs.ozon.ru/api/seller/#operation/ProductCertificateProductsListV2
+  pagination: last_sku
+  params:
+    body: certificate_id, filter.status, limit (1–1000), last_id (previous products[-1].sku)
+  items_path: products
+- operation_id: ozon_post_v2_posting_fbs_package_label
+  section: orders_fbs
+  method: POST
+  host: api-seller.ozon.ru
+  path: /v2/posting/fbs/package-label
+  scope: seller
+  safety: write
+  summary: Напечатать этикетки FBS (PDF в base64). Для отложенной генерации используйте
+    /v3/posting/fbs/package-label/create.
+  doc: https://docs.ozon.ru/api/seller/#operation/PostingAPI_PostingFBSPackageLabel
+  pagination: none
+  params:
+    body: posting_number[] (1–20)
+- operation_id: ozon_post_v1_product_mismatches_list
+  section: products
+  method: POST
+  host: api-seller.ozon.ru
+  path: /v1/product/mismatches/list
+  scope: seller
+  safety: read
+  summary: Получить несоответствия характеристик товаров
+  doc: https://docs.ozon.ru/api/seller/#operation/ProductMismatchesList
+  pagination: none
+  params:
+    body: skus[]
+  items_path: result
+- operation_id: ozon_post_v1_report_finance_realization_list
+  section: reports
+  method: POST
+  host: api-seller.ozon.ru
+  path: /v1/report/finance/realization/list
+  scope: seller
+  safety: read
+  summary: Номера отчётов о реализации за период до 31 дня. Обработайте все номера.
+  doc: https://docs.ozon.ru/api/seller/#operation/ReportFinanceRealizationList
+  pagination: none
+  params:
+    body: from, to (YYYY-MM-DD, max 31 days)
+  items_path: reports
+- operation_id: ozon_post_v1_report_finance_realization_number_create
+  section: reports
+  method: POST
+  host: api-seller.ozon.ru
+  path: /v1/report/finance/realization/number/create
+  scope: seller
+  safety: write
+  summary: Получить идентификатор отчёта о реализации товаров по номеру По коду проверьте
+    /v1/report/info.
+  doc: https://docs.ozon.ru/api/seller/#operation/CreateFinanceRealizationNumberReport
+  pagination: none
+  params:
+    body: number
+- operation_id: ozon_post_v1_report_finance_realization_number_posting_create
+  section: reports
+  method: POST
+  host: api-seller.ozon.ru
+  path: /v1/report/finance/realization/number/posting/create
+  scope: seller
+  safety: write
+  summary: Получить идентификатор позаказного отчёта о реализации товаров по номеру По
+    коду проверьте /v1/report/info.
+  doc: https://docs.ozon.ru/api/seller/#operation/CreateFinanceRealizationNumberPostingReport
+  pagination: none
+  params:
+    body: number
+- operation_id: ozon_post_v1_product_marking_info_list
+  section: products
+  method: POST
+  host: api-seller.ozon.ru
+  path: /v1/product/marking/info/list
+  scope: seller
+  safety: read
+  summary: Получить информацию о маркировке товаров
+  doc: https://docs.ozon.ru/api/seller/#operation/ProductMarketingInfoList
+  pagination: cursor
+  params:
+    body: cursor, filter, limit, skus[]
+  items_path: response
+  page_limit: 300
+- operation_id: ozon_post_v1_product_marking_gtin_add
+  section: products
+  method: POST
+  host: api-seller.ozon.ru
+  path: /v1/product/marking/gtin/add
+  scope: seller
+  safety: write
+  summary: Добавить GTIN
+  doc: https://docs.ozon.ru/api/seller/#operation/ProductMarketingGtinAdd
+  pagination: none
+  params:
+    body: sku_gtin_pairs[]
+  items_path: sku_gtin_pairs
+- operation_id: ozon_post_v1_product_marking_gtin_delete
+  section: products
+  method: POST
+  host: api-seller.ozon.ru
+  path: /v1/product/marking/gtin/delete
+  scope: seller
+  safety: destructive
+  summary: Удалить GTIN
+  doc: https://docs.ozon.ru/api/seller/#operation/ProductMarketingGtinDelete
+  pagination: none
+  params:
+    body: sku_gtin_pairs[]
+  items_path: sku_gtin_pairs
+- operation_id: ozon_first_reviews_planned_activate
+  section: reviews
+  method: POST
+  host: api-seller.ozon.ru
+  path: /v1/review/first-reviews-collection/planned-product/activate
+  scope: seller
+  safety: write
+  summary: Запустить запланированный сбор отзывов
+  doc: https://docs.ozon.ru/api/seller/#operation/ReviewFirstReviewsCollectionPlannedProductActivate
+  pagination: none
+  params:
+    body: skus[]
+- operation_id: ozon_post_v1_review_first_reviews_collection_product_add
+  section: reviews
+  method: POST
+  host: api-seller.ozon.ru
+  path: /v1/review/first-reviews-collection/product/add
+  scope: seller
+  safety: write
+  summary: Добавить товары в сбор отзывов
+  doc: https://docs.ozon.ru/api/seller/#operation/ReviewFirstReviewsCollectionProductAdd
+  pagination: none
+  params:
+    body: skus[], target
+- operation_id: ozon_post_v1_review_first_reviews_collection_product_delete
+  section: reviews
+  method: POST
+  host: api-seller.ozon.ru
+  path: /v1/review/first-reviews-collection/product/delete
+  scope: seller
+  safety: destructive
+  summary: Удалить товары из сбора отзывов
+  doc: https://docs.ozon.ru/api/seller/#operation/ReviewFirstReviewsCollectionProductDelete
+  pagination: none
+  params:
+    body: skus[]
+- operation_id: ozon_post_v1_review_first_reviews_collection_product_list
+  section: reviews
+  method: POST
+  host: api-seller.ozon.ru
+  path: /v1/review/first-reviews-collection/product/list
+  scope: seller
+  safety: read
+  summary: Получить список товаров, которые участвуют в сборе отзывов
+  doc: https://docs.ozon.ru/api/seller/#operation/ReviewFirstReviewsCollectionProductList
+  pagination: offset
+  params:
+    body: limit, offset
+  items_path: items
+  page_limit: 100
+- operation_id: ozon_first_reviews_list_detailed
+  section: reviews
+  method: POST
+  host: api-seller.ozon.ru
+  path: /v1/review/first-reviews-collection/product/list-detailed
+  scope: seller
+  safety: read
+  summary: Получить информацию о товарах в сборе отзывов
+  doc: https://docs.ozon.ru/api/seller/#operation/ReviewFirstReviewsCollectionProductListDetailed
+  pagination: last_id
+  params:
+    body: last_id, limit, status
+  items_path: items
+  page_limit: 100
+- operation_id: ozon_post_v1_review_first_reviews_collection_product_repeat
+  section: reviews
+  method: POST
+  host: api-seller.ozon.ru
+  path: /v1/review/first-reviews-collection/product/repeat
+  scope: seller
+  safety: write
+  summary: Повторить сбор отзывов
+  doc: https://docs.ozon.ru/api/seller/#operation/ReviewFirstReviewsCollectionProductRepeat
+  pagination: none
+  params:
+    body: skus[]
+- operation_id: ozon_post_v1_review_first_reviews_collection_product_toggle
+  section: reviews
+  method: POST
+  host: api-seller.ozon.ru
+  path: /v1/review/first-reviews-collection/product/toggle
+  scope: seller
+  safety: write
+  summary: Остановить или продолжить сбор отзывов
+  doc: https://docs.ozon.ru/api/seller/#operation/ReviewFirstReviewsCollectionProductToggle
+  pagination: none
+  params:
+    body: skus[], toggle
+- operation_id: ozon_first_reviews_update_target
+  section: reviews
+  method: POST
+  host: api-seller.ozon.ru
+  path: /v1/review/first-reviews-collection/product/update-target
+  scope: seller
+  safety: write
+  summary: Изменить цель по отзывам
+  doc: https://docs.ozon.ru/api/seller/#operation/ReviewFirstReviewsCollectionProductUpdateTarget
+  pagination: none
+  params:
+    body: skus[], target
+- operation_id: ozon_post_v1_posting_fbs_settings_get
+  section: orders_fbs
+  method: POST
+  host: api-seller.ozon.ru
+  path: /v1/posting/fbs/settings/get
+  scope: seller
+  safety: read
+  summary: Проверить настройки автоматической разбивки и сборки FBS
+  doc: https://dev.ozon.ru/news/847-Uproschennyi-protsess-sborki-otpravlenii-s-obiazatelnoi-markirovkoi-bez-pechati-etiketki/
+  pagination: none
+- operation_id: ozon_post_v1_posting_fbs_settings_update
+  section: orders_fbs
+  method: POST
+  host: api-seller.ozon.ru
+  path: /v1/posting/fbs/settings/update
+  scope: seller
+  safety: write
+  summary: Изменить настройки автоматической разбивки и сборки FBS
+  doc: https://dev.ozon.ru/news/847-Uproschennyi-protsess-sborki-otpravlenii-s-obiazatelnoi-markirovkoi-bez-pechati-etiketki/
+  pagination: none
+  params:
+    body: fbs_auto_split, fbs_auto_ship
+- operation_id: ozon_post_v1_fbs_posting_product_exemplar_scan
+  section: fbs
+  method: POST
+  host: api-seller.ozon.ru
+  path: /v1/fbs/posting/product/exemplar/scan
+  scope: seller
+  safety: write
+  summary: Привязать маркировку к экземпляру товара в отправлении FBS
+  doc: https://dev.ozon.ru/news/847-Uproschennyi-protsess-sborki-otpravlenii-s-obiazatelnoi-markirovkoi-bez-pechati-etiketki/
+  pagination: none
+- operation_id: ozon_post_v1_fbs_posting_product_exemplar_unbind
+  section: fbs
+  method: POST
+  host: api-seller.ozon.ru
+  path: /v1/fbs/posting/product/exemplar/unbind
+  scope: seller
+  safety: destructive
+  summary: Отвязать маркировку от экземпляра в отправлении FBS
+  doc: https://dev.ozon.ru/news/847-Uproschennyi-protsess-sborki-otpravlenii-s-obiazatelnoi-markirovkoi-bez-pechati-etiketki/
+  pagination: none

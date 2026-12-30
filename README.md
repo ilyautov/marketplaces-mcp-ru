@@ -13,7 +13,7 @@
 [![MCP Registry](https://img.shields.io/badge/MCP-Registry-2D7D4F)](https://registry.modelcontextprotocol.io/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![ilyautov/marketplaces-mcp-ru MCP server](https://glama.ai/mcp/servers/ilyautov/marketplaces-mcp-ru/badges/score.svg)](https://glama.ai/mcp/servers/ilyautov/marketplaces-mcp-ru)
-[![Методов](https://img.shields.io/badge/%D0%BC%D0%B5%D1%82%D0%BE%D0%B4%D0%BE%D0%B2-1072-2D7D4F)](#как-это-устроено)
+[![Методов](https://img.shields.io/badge/%D0%BC%D0%B5%D1%82%D0%BE%D0%B4%D0%BE%D0%B2-1064-2D7D4F)](#как-это-устроено)
 [![Сайт](https://img.shields.io/badge/%D1%81%D0%B0%D0%B9%D1%82-aifrontier.tech-9A3E1A)](https://marketplaces-mcp-ru.aifrontier.tech/)
 [![Звёзды](https://img.shields.io/github/stars/ilyautov/marketplaces-mcp-ru?style=flat&label=%D0%B7%D0%B2%D1%91%D0%B7%D0%B4%D1%8B&color=B5491F&logo=github&logoColor=white)](https://github.com/ilyautov/marketplaces-mcp-ru/stargazers)
 [![Docker](https://img.shields.io/badge/docker-ghcr.io-2D7D4F?logo=docker&logoColor=white)](https://github.com/ilyautov/marketplaces-mcp-ru/pkgs/container/marketplaces-mcp-ru)
@@ -80,9 +80,9 @@ uvx marketplaces-mcp-ru
 
 | маркетплейс | пакет | методов |
 |---|---|---:|
-| Ozon Seller | [`ozon-mcp-ru`](https://github.com/ilyautov/ozon-mcp-ru) | 491 |
-| Wildberries | [`wildberries-mcp-ru`](https://github.com/ilyautov/wildberries-mcp-ru) | 307 |
-| Яндекс Маркет | [`yandex-market-mcp-ru`](https://github.com/ilyautov/yandex-market-mcp-ru) | 165 |
+| Ozon Seller | [`ozon-mcp-ru`](https://github.com/ilyautov/ozon-mcp-ru) | 458 |
+| Wildberries | [`wildberries-mcp-ru`](https://github.com/ilyautov/wildberries-mcp-ru) | 335 |
+| Яндекс Маркет | [`yandex-market-mcp-ru`](https://github.com/ilyautov/yandex-market-mcp-ru) | 162 |
 | Авито | [`avito-mcp-ru`](https://github.com/ilyautov/avito-mcp-ru) | 64 |
 
 Установщик копирует приложение в стабильную папку (`~/.marketplace-mcp/app`) и привязывает конфиг туда, так что исходную папку потом можно перемещать или удалять, ничего не сломается. Ни `pip install`, ни ручной правки JSON: зависимости ставятся сами при первом запуске. От вас нужны только ключи. Поддерживается 4 клиента через `--client`: `claude-desktop` и `opencode` получают готовый конфиг, `claude-code` и `codex` получают готовые команды `mcp add`.
@@ -160,14 +160,20 @@ npx -y marketplaces-mcp-ru doctor --live  # то же через npm, без Pyt
 
 Плюс типизированные инструменты для частых задач (`wb_get_sales`, `wb_get_stocks`, `ozon_get_products`, `ozon_get_prices`, `ym_get_orders`, `ym_set_price`, `avito_get_orders`, `avito_update_stock` и др.) и инструменты управления кабинетами.
 
+При переходе на новые методы учитывайте изменения вызовов.
+
+- Яндекс Маркет. Для `ym_set_price` укажите `campaign_id`. Для общей цены кабинета есть `ym_write_method` с `ym_update_offer_prices`. В ответах по ценам и остаткам проверяйте `rejectedOffers`. Для отчётов вызывайте `ym_get_business_report_info` с `businessId` в пути и `reportIds` в теле. В `result.reports[]` проверяйте ошибку и наличие ссылки для каждого номера.
+- Ozon. Для реализации сначала получите все номера за период через `ozon_post_v1_report_finance_realization_list`, затем запросите нужный отчёт по номеру и передайте код в `ozon_get_report_details`. Движение денег доступно через `ozon_post_v1_finance_balance`.
+- Wildberries. Для возвратов вызывайте `wb_get_api_analytics_item_returns` отдельно со статусами `active` и `archive`. В `wb_get_api_advert_fullstats` передавайте `advertIds`, `beginDate` и `endDate`. Строки статистики находятся в `rows`.
+
 Каталог собран schema-driven из официальных OpenAPI-спецификаций:
 
 | Каталог | Файл | Методов | Секций |
 |---|---|---:|---|
-| Wildberries | `wb_mcp/endpoints.yaml` | 307 | 70 |
-| Ozon Seller | `ozon_mcp/endpoints.yaml` | 491 | 66 |
+| Wildberries | `wb_mcp/endpoints.yaml` | 335 | 73 |
+| Ozon Seller | `ozon_mcp/endpoints.yaml` | 458 | 64 |
 | Ozon Performance (реклама) | `ozon_mcp/perf_endpoints.yaml` | 45 | 6 |
-| Яндекс Маркет (Partner API) | `yandex_mcp/endpoints.yaml` | 165 | 29 |
+| Яндекс Маркет (Partner API) | `yandex_mcp/endpoints.yaml` | 162 | 32 |
 | Авито (API для бизнеса) | `avito_mcp/endpoints.yaml` | 64 | 8 |
 
 Ядро (продажи, остатки, цены, финансы, отзывы) выверено вживую; остальное импортировано из спецификаций, а `get_raw` достаёт то, чего ещё нет в каталоге. Что покрыто по бизнес-областям:

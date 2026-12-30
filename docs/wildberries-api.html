@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>API Wildberries: токен, 17 хостов, карта методов и ошибки</title>
-<meta name="description" content="Как получить токен API в кабинете продавца Wildberries, почему у WB не один домен, а семнадцать, полная таблица хостов, карта из 307 методов и разбор ошибок: 401 из-за префикса Bearer и лимиты запросов.">
+<meta name="description" content="Как получить токен API в кабинете продавца Wildberries, почему у WB не один домен, а семнадцать, полная таблица хостов, карта из 335 методов и разбор ошибок: 401 из-за префикса Bearer и лимиты запросов.">
 <meta property="og:title" content="API Wildberries: токен, 17 хостов, карта методов и ошибки">
-<meta property="og:description" content="Как получить токен API в кабинете продавца Wildberries, почему у WB не один домен, а семнадцать, полная таблица хостов, карта из 307 методов и разбор ошибок: 401 из-за префикса Bearer и лимиты запросов.">
+<meta property="og:description" content="Как получить токен API в кабинете продавца Wildberries, почему у WB не один домен, а семнадцать, полная таблица хостов, карта из 335 методов и разбор ошибок: 401 из-за префикса Bearer и лимиты запросов.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://marketplaces-mcp-ru.aifrontier.tech/wildberries-api.html">
 <meta property="og:image" content="https://marketplaces-mcp-ru.aifrontier.tech/assets/social-preview.png">
@@ -171,25 +171,25 @@
         <caption>Хосты API Wildberries</caption>
         <thead><tr><th scope="col">Хост</th><th scope="col" class="num">Методов</th><th scope="col">Назначение</th></tr></thead>
         <tbody>
-        <tr><th scope="row" class="mono">marketplace-api.wildberries.ru</th><td class="num" data-label="Методов">100</td><td>Сборочные задания и поставки FBS, DBS, DBW, самовывоз</td></tr>
+        <tr><th scope="row" class="mono">marketplace-api.wildberries.ru</th><td class="num" data-label="Методов">110</td><td>Сборочные задания и поставки FBS, DBS, DBW, самовывоз</td></tr>
         <tr><th scope="row" class="mono">seller-analytics-api.wildberries.ru</th><td class="num" data-label="Методов">40</td><td>Аналитика продавца: поисковые запросы, остатки, удержания, платное хранение</td></tr>
-        <tr><th scope="row" class="mono">content-api.wildberries.ru</th><td class="num" data-label="Методов">31</td><td>Карточки товаров, характеристики, категории, медиа, ярлыки</td></tr>
-        <tr><th scope="row" class="mono">advert-api.wildberries.ru</th><td class="num" data-label="Методов">30</td><td>Рекламные кампании, ставки, поисковые кластеры</td></tr>
+        <tr><th scope="row" class="mono">advert-api.wildberries.ru</th><td class="num" data-label="Методов">36</td><td>Рекламные кампании, ставки, поисковые кластеры</td></tr>
+        <tr><th scope="row" class="mono">content-api.wildberries.ru</th><td class="num" data-label="Методов">35</td><td>Карточки товаров, характеристики, категории, медиа, ярлыки</td></tr>
         <tr><th scope="row" class="mono">devapi-digital.wildberries.ru</th><td class="num" data-label="Методов">22</td><td>Цифровые товары: контент, предложения, ключи активации</td></tr>
         <tr><th scope="row" class="mono">feedbacks-api.wildberries.ru</th><td class="num" data-label="Методов">20</td><td>Отзывы, вопросы, закреплённые отзывы</td></tr>
+        <tr><th scope="row" class="mono">supplies-api.wildberries.ru</th><td class="num" data-label="Методов">14</td><td>Поставки на склад WB и данные для их формирования</td></tr>
         <tr><th scope="row" class="mono">discounts-prices-api.wildberries.ru</th><td class="num" data-label="Методов">13</td><td>Цены, скидки, календарь акций</td></tr>
-        <tr><th scope="row" class="mono">common-api.wildberries.ru</th><td class="num" data-label="Методов">10</td><td>Информация о продавце, тарифы, комиссии, новости</td></tr>
-        <tr><th scope="row" class="mono">supplies-api.wildberries.ru</th><td class="num" data-label="Методов">7</td><td>Поставки на склад WB и данные для их формирования</td></tr>
+        <tr><th scope="row" class="mono">common-api.wildberries.ru</th><td class="num" data-label="Методов">12</td><td>Информация о продавце, тарифы, комиссии, новости</td></tr>
         <tr><th scope="row" class="mono">finance-api.wildberries.ru</th><td class="num" data-label="Методов">7</td><td>Финансовые отчёты и баланс</td></tr>
-        <tr><th scope="row" class="mono">statistics-api.wildberries.ru</th><td class="num" data-label="Методов">5</td><td>Статистика: продажи, заказы, остатки, отчёт о реализации</td></tr>
+        <tr><th scope="row" class="mono">advert-media-api.wildberries.ru</th><td class="num" data-label="Методов">6</td><td>Медиа в рекламе и статистика по ним</td></tr>
         <tr><th scope="row" class="mono">user-management-api.wildberries.ru</th><td class="num" data-label="Методов">4</td><td>Пользователи продавца и их права</td></tr>
-        <tr><th scope="row" class="mono">advert-media-api.wildberries.ru</th><td class="num" data-label="Методов">4</td><td>Медиа в рекламе и статистика по ним</td></tr>
         <tr><th scope="row" class="mono">dp-calendar-api.wildberries.ru</th><td class="num" data-label="Методов">4</td><td>Календарь акций и участие в них</td></tr>
         <tr><th scope="row" class="mono">buyer-chat-api.wildberries.ru</th><td class="num" data-label="Методов">4</td><td>Чат с покупателями</td></tr>
         <tr><th scope="row" class="mono">documents-api.wildberries.ru</th><td class="num" data-label="Методов">4</td><td>Документы продавца</td></tr>
+        <tr><th scope="row" class="mono">statistics-api.wildberries.ru</th><td class="num" data-label="Методов">2</td><td>Статистика продаж и заказов</td></tr>
         <tr><th scope="row" class="mono">returns-api.wildberries.ru</th><td class="num" data-label="Методов">2</td><td>Возвраты покупателями</td></tr>
         </tbody>
-        <tfoot><tr><th scope="row">Итого</th><td class="num" data-label="Методов">307</td><td></td></tr></tfoot>
+        <tfoot><tr><th scope="row">Итого</th><td class="num" data-label="Методов">335</td><td></td></tr></tfoot>
       </table>
       <p class="reference">Таблицы собраны из каталога коннектора. Часть методов импортирована из спецификаций и не проверена на реальных кабинетах. Перед вызовом сверьте версию, путь и тип запроса с <a href="https://dev.wildberries.ru/">документацией площадки на dev.wildberries.ru</a>.</p>
     </div>
